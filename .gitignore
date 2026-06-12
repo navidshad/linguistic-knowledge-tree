@@ -17,6 +17,7 @@ frontend/dist/
 # transcripts (raw, committed for reproducibility); their processed outputs stay
 # regenerable/ignored (pinned aggregate lives in docs/ielts-case-study/).
 /data/*
+!/data/README.md
 !/data/ielts/
 /data/ielts/processed/
 

@@ -12,9 +12,13 @@ backend/
   ai/         klg_ai   — the AI engine (pure Python, no web deps): loader, graph, activation, status, gaps
   server/     klg_server — FastAPI app exposing the engine over HTTP
 frontend/     Vue 3 + Vite + TypeScript + Pinia + Cytoscape.js     — the visualization
+data/         datasets + processed outputs (mostly git-ignored)    — see data/README.md
 docs/         specs, roadmap, design notes
 paper-work/   thesis
 ```
+
+Datasets, where to put them, and the commands that process them (raw → processed →
+pinned snapshot) are documented in [`docs/data-guide.md`](docs/data-guide.md).
 
 The map is the source of truth (same for every learner); the `ai` engine computes a per-learner overlay (known / interior-gap / frontier / further); the `server` serves it; the `frontend` renders it.
 
