@@ -71,6 +71,97 @@ negative results, and honest negative results are still results.
 
 ---
 
+# 2. Literature Review: updated subsections (Work 2)
+
+Work 1's Literature Review (§2) stays as it is. But several of its subsections named
+important papers without citing them, which left those references "orphaned" (listed but
+not used in the text). The versions below fix that. They add the citations in APA
+author–year style and a few short linking sentences for the foundational papers, while
+keeping the original wording. Replace the matching Work 1 subsections with these.
+
+### 2.2.1 Deep Sequential Learning (DKT)
+
+Before deep learning, the standard method was Bayesian Knowledge Tracing (Corbett &
+Anderson, 1994). It models each skill as a hidden "known or not known" state and updates it
+after every answer. With the rise of deep learning, researchers created Deep Knowledge
+Tracing (DKT) (Piech et al., 2015). This method uses Recurrent Neural Networks (RNNs) or
+Long Short-Term Memory (LSTM) models (Hochreiter & Schmidhuber, 1997). Instead of looking
+at concepts one by one, DKT looks at the student's whole history as a timeline. It is very
+good at finding patterns over time, such as how a student improves after practice. Later
+models kept the sequence idea but added memory and attention, such as DKVMN (Zhang et al.,
+2017), SAKT (Pandey & Karypis, 2019), and AKT (Ghosh et al., 2020). However, all of these
+share one weakness. They treat questions and concepts as simple ID numbers, without
+understanding how they are related. For example, DKT does not know that "car" and "bus" are
+similar words; it just sees them as "Item 1" and "Item 2". Large open datasets such as EdNet
+(Choi et al., 2020) made it possible to train and compare these models at scale.
+
+### 2.2.2 Graph-Based Learning (GKT)
+
+The most recent stage is Graph-based Knowledge Tracing (GKT) (Nakagawa et al., 2019). This
+approach solves the problems of the previous models by using Graph Neural Networks (GNNs).
+In this model, knowledge concepts are nodes in a graph, and the system learns how they
+influence each other. Recent studies, such as the SCDI model (2025), use "heterogeneous
+graphs." This means the graph includes different types of nodes—students, exercises, and
+concepts—all connected in one network. Other models, like DyGKT (2024), introduce "dynamic
+graphs" that change continuously as the student learns.
+
+### 2.4.1 Understanding Context with BERT
+
+Traditional methods used simple ID numbers to represent words. This was bad for language
+learning because the computer did not know that "speak" and "talk" have similar meanings. To
+fix this, researchers now use Pre-trained Language Models (PLMs) like BERT (Devlin et al.,
+2019), which is built on the Transformer architecture (Vaswani et al., 2017). BERT is a
+powerful model that reads text to understand context. However, BERT guesses patterns based
+on statistics, but it does not technically "know" facts (e.g., it might not know Paris is in
+France unless told).
+
+### 2.4.2 Injecting Knowledge into AI
+
+To solve this, researchers are combining BERT with Knowledge Graphs. This is often called
+"Knowledge Injection." For example, K-BERT (Liu et al., 2019) uses a knowledge graph to add
+extra facts to the sentence before the AI reads it. A recent model called ShallowBKGC (2025)
+uses BERT to read the text description of a concept and then uses that understanding to fix
+missing links in the Knowledge Graph. For comparing whole sentences rather than single
+words, lighter sentence encoders are common, such as Sentence-BERT (Reimers & Gurevych,
+2019) and the small distilled model MiniLM (Wang et al., 2020); we use this last one in the
+practical part. This hybrid approach—using the logic of graphs and the language skills of
+BERT—is essential for building a good English tutor.
+
+### 2.5.1 The Message Passing Mechanism
+
+In a GNN, information does not stay in one place. The main idea is "message passing" (Gilmer
+et al., 2017): each node sends a short message to its neighbors, and every node updates
+itself from the messages it receives. A simple and widely used version is the Graph
+Convolutional Network (Kipf & Welling, 2017). In our case, if a student answers a question
+about "Past Tense" correctly, the GNN passes a "message" to connected nodes such as "Present
+Perfect," so that knowing the first topic raises the estimated chance of knowing the related
+ones.
+
+### 2.5.2 Advanced GNN Architectures
+
+The main GNN families are reviewed by Wu et al. (2021). Two that are used a lot are the
+Graph Attention Network (Veličković et al., 2018), which lets a node weight its neighbors
+instead of treating them all equally, and GraphSAGE (Hamilton et al., 2017), which can
+handle new nodes it did not see during training. In education, specialized GNNs have
+appeared. A major one is the DGEKT (Dual Graph Ensemble) model (2024). It uses two graphs: a
+Concept Hypergraph (grouping exercises by topic) and a Directed Transition Graph (tracking
+the order of learning). Another is DPDG-GKT (2025). This paper points out that standard GNNs
+can be unstable when updating student knowledge, and adds a "gating mechanism" that works
+like a valve to control the information flow, so that one lucky guess does not trick the
+system.
+
+### 2.6.1 Beyond Simple Forgetting Curves
+
+Older systems used a simple formula called the "Ebbinghaus Forgetting Curve" (Ebbinghaus,
+1885/2013), which says memory drops fast at first and then more slowly. The same idea is
+used the other way around in spaced repetition, where review times are chosen to fight
+forgetting (Tabibian et al., 2019). While useful, a single curve is too simple for complex
+language learning. Newer research treats the learning process as a Continuous-Time Dynamic
+Graph (CTDG). Other studies use "Temporal Inductive Path Neural Networks" to predict how
+relationships change over time.
+
+---
+
 # 3. Practical Part: Building and Testing the Linguistic Knowledge Graph
 
 This section describes what was actually built and what the experiments found. It
@@ -166,8 +257,8 @@ We use two kinds of data: a large open dataset for the statistical experiments, 
 small self-collected set of real exam recordings for the external check.
 
 **(a) Duolingo SLAM 2018 (`en_es` track).** This is the main dataset. It is the data from
-the 2018 Duolingo Shared Task on Second Language Acquisition Modeling. We use the `en_es`
-track, which is English learners whose first language is Spanish. We chose this track
+the 2018 Duolingo Shared Task on Second Language Acquisition Modeling (Settles et al.,
+2018). We use the `en_es` track, which is English learners whose first language is Spanish. We chose this track
 because the tokens are English words, and they carry the grammar annotation (part of
 speech, morphology, dependency) that our mapper needs. The data is public but
 license-gated on Harvard Dataverse, so it is not committed to the repository (the `data/`
@@ -198,8 +289,9 @@ comparable to other papers. The IELTS videos are weaker as a source (YouTube, sm
 number, and the band is for the whole test, not for grammar only), so we treat them only
 as a case study that shows a trend, never as a statistical claim.
 
-The 113 nodes and their levels come from the CEFR and the English Grammar Profile, which
-is the corpus-based description of what learners can do at each CEFR level. The map is a
+The 113 nodes and their levels come from the CEFR (Council of Europe, 2001, 2020) and the
+English Grammar Profile (O'Keeffe & Mark, 2022), which is the corpus-based description of
+what learners can do at each CEFR level. The map is a
 curated v0 seed, and it is meant to grow toward the full profile later.
 
 ## 3.4 Technical Details: Models, Parameters, Tools, Hardware
@@ -229,14 +321,17 @@ This part lists the technical choices and *why* we made them, as the guidelines 
 - **Threshold and mastery.** The continuous mastery in [0, 1] is turned into the discrete
   `known` status by a fixed threshold. The inferred ceiling sits just under it.
 - **Calibration.** To turn mastery into a probability of a correct answer (for the
-  prediction task), we fit one global Platt scaling (a 1-D logistic) on the training set.
+  prediction task), we fit one global Platt scaling (a 1-D logistic; Platt, 1999) on the
+  training set.
   *Why:* AUROC is rank-based, so calibration does not change it, but it makes the log-loss
   and accuracy meaningful and comparable.
 
 ### 3.4.2 The semantic mapper (for free text)
 
-- **Embedder.** We use `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), pinned
-  to the CPU so the vectors are bit-stable and the results reproduce exactly. *Why MiniLM:*
+- **Embedder.** We use the MiniLM sentence encoder (Wang et al., 2020), the model
+  `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) from the sentence-transformers
+  library (Reimers & Gurevych, 2019), pinned to the CPU so the vectors are bit-stable and
+  the results reproduce exactly. *Why MiniLM:*
   it is small, fast, and a standard sentence encoder, and we do not need a huge model for
   a similarity lookup.
 - **Node vectors.** Each node is embedded from the text `"<label>. <description>
@@ -258,25 +353,27 @@ This part lists the technical choices and *why* we made them, as the guidelines 
   the propagation stays a proper weighted average. *Why closed-form:* it is cheap, and
   every change comes with a human-readable reason.
 - **Per-learner retrain (the baseline we compare KGT against).** This uses the same
-  per-edge space, but it is fitted by gradient descent: full-batch Adam, 30 epochs,
+  per-edge space, but it is fitted by gradient descent: full-batch Adam (Kingma & Ba,
+  2015), 30 epochs,
   learning rate 0.05, with L2 anchoring at the global weights (about 222 parameters per
   learner). *Why the same space:* so the comparison is fair and isolates the fitting
   strategy (closed-form vs gradient), not the model.
 
 ### 3.4.4 Baselines
 
-- **DKT (Deep Knowledge Tracing).** An in-repo LSTM over the same node-tagged sequence
-  (order only, no graph), trained for 10 epochs. This is the "sequence model" side of RQ1.
+- **DKT (Deep Knowledge Tracing) (Piech et al., 2015).** An in-repo LSTM (Hochreiter &
+  Schmidhuber, 1997) over the same node-tagged sequence (order only, no graph), trained for
+  10 epochs. This is the "sequence model" side of RQ1.
 - **Simple statistics.** Per-skill mean (item difficulty), per-user mean (learner
   ability), and global mean (chance). These cheap baselines show how much signal is in
   difficulty and ability alone.
 
 ### 3.4.5 Tools and hardware
 
-- **Languages and libraries.** Python for the engine; PyTorch and PyTorch Geometric for
-  the GNN propagation and the DKT/retrain models; sentence-transformers for the
-  embeddings; FastAPI for the API; and Vue 3 + Vite + TypeScript + Pinia + Cytoscape.js
-  for the viewer. *Why:* PyTorch and PyG are the standard for graph neural networks;
+- **Languages and libraries.** Python for the engine; PyTorch (Paszke et al., 2019) and
+  PyTorch Geometric (Fey & Lenssen, 2019) for the GNN propagation and the DKT/retrain
+  models; sentence-transformers for the embeddings; FastAPI for the API; and Vue 3 + Vite +
+  TypeScript + Pinia + Cytoscape.js (Franz et al., 2016) for the viewer. *Why:* PyTorch and PyG are the standard for graph neural networks;
   FastAPI gives a typed, documented API quickly; and Cytoscape.js is made for drawing
   graphs in the browser.
 - **Hardware.** All experiments run on a laptop (Apple M1 Pro, PyTorch using 8 threads).
