@@ -16,6 +16,112 @@
 
 ---
 
+## Annotation (English)
+
+*(New for Work 2. Goes near the front of the thesis, before the Introduction. The
+Lithuanian version is generated in mano.vilniustech.lt. Fill the [N] counts after you
+assemble the full document.)*
+
+This thesis models and shows a learner's knowledge of English grammar as a graph. The
+problem it works on is that most language-learning systems only look at scores or single
+mistakes. They cannot show how a learner's grammar skills connect to each other, grow, and
+fade over time.
+
+The theoretical part reviews knowledge graphs and knowledge tracing, the move from sequence
+models to graph neural networks, semantic representation with BERT and K-BERT, dynamic
+modeling with forgetting, and lightweight personalization.
+
+The practical part builds the system and tests it. The system is a static CEFR syntax map
+(113 nodes, A1 to C2) with an activation engine that turns a learner's evidence into a
+per-node knowledge state, a web API, and an interactive viewer. It is evaluated as a
+knowledge-tracing predictor on the open Duolingo SLAM 2018 dataset against a DKT baseline,
+with ablations for graph propagation and forgetting, a comparison of BERT and K-BERT
+mapping, and a comparison of Knowledge Graph Tuning against full per-learner retraining. It
+is also checked against 11 real IELTS speaking tests scored by human examiners. The main
+results: the structural graph predicts next-step correctness at AUROC 0.641, close to DKT
+(0.656) and far above chance; semantic embeddings recover the rule-based mapping only
+weakly, and K-BERT does not beat BERT; graph propagation and forgetting do not raise
+prediction, but they fill in a plausible, explainable knowledge state; Knowledge Graph
+Tuning matches full retraining on accuracy (AUROC 0.6406) at about 90 times lower cost; and
+the system's reading of a learner correlates with the human IELTS band at r = 0.90.
+
+The thesis consists of [N] sections, [N] pages, [N] figures, [N] tables, and [N]
+appendices.
+
+Keywords: knowledge graph, knowledge tracing, English grammar, graph neural network, CEFR,
+personalization, educational AI.
+
+---
+
+# 1. Introduction: updated and added items (Work 2)
+
+## 1.3 Research Aim, Object and Objectives (updated)
+
+*(Replace the aim and the objectives in Work 1's §1.3 with these. Work 1 framed them as a
+design-and-compare study; Work 2 actually built and evaluated the system, so the wording
+now says so. The object stays the same. Each objective maps to one conclusion in §4.)*
+
+**Research aim.** To design, build, and evaluate a system that builds and updates a personal
+linguistic knowledge graph for English learners, so the system can represent changing
+knowledge and detect learning gaps over time.
+
+**Research objectives.**
+
+1. To build a static, CEFR-based English syntax map (A1 to C2) as a prerequisite directed
+   acyclic graph, and to verify that it is a valid graph.
+2. To implement an activation engine that turns a learner's evidence into a per-node
+   knowledge state and a continuous mastery score (evidence, graph propagation, forgetting,
+   and status).
+3. To compare semantic representation options, standard BERT against knowledge-injected
+   K-BERT, for mapping learner text to graph nodes, and to measure how well they recover a
+   rule-based mapping.
+4. To evaluate the graph as a knowledge-tracing predictor on real open data against a
+   sequence-model baseline (DKT), and to test the contribution of graph propagation and
+   forgetting by ablation.
+5. To implement and evaluate a lightweight personalization method (Knowledge Graph Tuning)
+   against full per-learner retraining, on both accuracy and computational cost.
+6. To validate the system against human judgment, using real IELTS speaking tests with
+   examiner band scores.
+
+## 1.4a Research Methods (new subsection)
+
+*(The guidelines ask the Introduction to state the research methods. Add this after the
+objectives.)*
+
+This work uses three groups of methods, matching the structure of the thesis.
+
+- **Theoretical (analytical) methods.** A review and comparative analysis of the scientific
+  literature on knowledge graphs, knowledge tracing, graph neural networks, and semantic
+  representation.
+- **Modeling and experimentation methods.** Building the map and the engine; implementing
+  the GNN propagation, the forgetting curve, the semantic mapper, and Knowledge Graph
+  Tuning; training the DKT baseline and the propagation weights; and planning the
+  experiments and the ablations.
+- **Statistical and evaluation methods.** A temporal knowledge-tracing evaluation on the
+  Duolingo SLAM dataset; ML metrics (AUROC, F1, accuracy, log-loss) ported from the
+  official SLAM scorer; Platt calibration; Pearson correlation for the IELTS case study; and
+  visualization of the results (ROC curves, cost bars, scatter plots, and the interactive
+  map).
+
+## 1.4b Hypotheses (optional)
+
+*(Hypotheses are not required, but the guidelines say they can sharpen the aim, and a
+rejected hypothesis is still a valid result. These match the conclusions in §4.)*
+
+This thesis tests three hypotheses.
+
+- **H1.** A static prerequisite graph of grammar can predict a learner's next-step
+  correctness about as well as a sequence model. (Supported: AUROC 0.641 against DKT's
+  0.656.)
+- **H2.** Injecting prerequisite-graph knowledge into embeddings (K-BERT) improves the
+  mapping of learner text to grammar nodes, compared with plain BERT. (Rejected: K-BERT is
+  about the same as BERT, and both are far below the rule mapper.)
+- **H3.** A lightweight graph-tuning method can personalize the model as accurately as full
+  per-learner retraining, at much lower cost. (Supported: equal AUROC, about 90 times
+  cheaper.)
+
+---
+
 ## 1.8 Research Scope and Limitations
 
 *(This replaces the old §1.8. The old version said the work was "theoretical", with
