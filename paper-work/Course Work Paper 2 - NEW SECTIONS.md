@@ -1,4 +1,4 @@
-# Course Work Paper 2 — New / Changed Sections
+# Course Work Paper 2: New / Changed Sections
 
 > **How to use this file.** Work 2 keeps the Introduction (§1.1–§1.7) and the whole
 > Literature Review (§2) from Work 1. Only the parts below are new or changed:
@@ -11,7 +11,7 @@
 >    from the 29 references already in Work 1, so they start at 30).
 >
 > Tone is kept the same as Work 1 (simple, direct). Figures are marked like
-> `[Figure N: …]` — the real images are in the project under `docs/` (for example the
+> `[Figure N: …]`. The real images are in the project under `docs/` (for example the
 > pipeline picture is `docs/phase6/journey.png`).
 
 ---
@@ -22,54 +22,56 @@
 "no real data", and limited to "Intermediate English". All three are now out of date,
 so the section is rewritten.)*
 
-In Work 1 this study was only a design on paper. In Work 2 the design is **built and
-tested**. We implemented the full system — the static syntax map, the activation
-engine, a web API, and an interactive visualiser — and we ran real experiments on open
-second-language data and on a small set of real exam recordings. So this paper is no
-longer theoretical; it is an implementation paper with measured results.
+In Work 1 this study was only a design on paper. In Work 2 the design is built and
+tested. We implemented the full system: the static syntax map, the activation engine, a
+web API, and an interactive viewer. We also ran real experiments on open second-language
+data and on a small set of real exam recordings. So this paper is no longer theoretical.
+It is an implementation paper with measured results.
 
-**What is now inside the scope.**
+What is now inside the scope:
 
-- **A working system, not a blueprint.** The map has 113 grammar nodes from A1 to C2,
-  organised as a directed acyclic graph (DAG) of prerequisite relations. A pure-Python
-  engine turns a learner's history into a knowledge state, and a Vue.js viewer draws it.
-- **The full CEFR range A1–C2.** Work 1 limited itself to "Intermediate English". The
-  built map covers all six CEFR levels. (The data we test on is mostly beginner, so the
-  top levels are shown structurally but are lighter in evidence — see the limitations
-  below.)
-- **Real data.** We test on the Duolingo Second Language Acquisition Modeling (SLAM)
-  2018 dataset (English learners, around 2,600 of them), and we add an external case
-  study of 11 real IELTS speaking mock tests scored by human examiners.
-- **All five research questions are answered with experiments**, plus baseline
-  comparisons (a DKT sequence model and simple statistical baselines).
+- A working system, not a blueprint. The map has 113 grammar nodes from A1 to C2. They
+  are organized as a directed acyclic graph (DAG) of prerequisite relations. A
+  pure-Python engine turns a learner's history into a knowledge state, and a Vue.js
+  viewer draws it.
+- The full CEFR range A1 to C2. Work 1 limited itself to "Intermediate English". The
+  built map covers all six CEFR levels. The data we test on is mostly beginner, so the
+  top levels are shown by structure but they are lighter in evidence (see the
+  limitations below).
+- Real data. We test on the Duolingo Second Language Acquisition Modeling (SLAM) 2018
+  dataset, which has English learners, around 2,600 of them. We also add an external
+  case study of 11 real IELTS speaking mock tests scored by human examiners.
+- All five research questions are answered with experiments, plus baseline comparisons
+  (a DKT sequence model and some simple statistical baselines).
 
-**What is still out of scope.**
+What is still out of scope:
 
-- **Recommendation / "what to learn next".** As in Work 1, the system *represents,
-  computes, and visualises* the knowledge state and the gaps. The policy that decides
-  the next exercise is left to a separate system. We only prepare the data it would
-  need (a gap score per node).
-- **Training the deep parts on large data.** The graph propagation weights are kept
-  fixed (and we also test a trained version, which does not change the result). Training
-  a big model end-to-end on millions of logs is future work.
+- Recommendation, or "what to learn next". As in Work 1, the system represents,
+  computes, and visualizes the knowledge state and the gaps. The policy that decides the
+  next exercise is left to a separate system. We only prepare the data it would need,
+  which is a gap score per node.
+- Training the deep parts on large data. The graph propagation weights are kept fixed.
+  We also test a trained version, and it does not change the result. Training a big model
+  end to end on millions of logs is future work.
 
-**Honest limitations of the experiments.**
+Honest limitations of the experiments:
 
-1. **The SLAM window is short (~30 days) and beginner-heavy.** This is good for A1–B1
-   but thin for B2–C2, and it is too short to really see forgetting.
-2. **The IELTS study is a case study, not a statistical test.** It has only 11 tests,
-   so it shows a strong trend but cannot give a confidence interval like the SLAM AUROC.
-3. **The map is a v0 seed (113 nodes).** A fuller English Grammar Profile would raise
+1. The SLAM window is short (about 30 days) and mostly beginner. This is good for A1 to
+   B1 but thin for B2 to C2, and it is too short to really see forgetting.
+2. The IELTS study is a case study, not a statistical test. It has only 11 tests. It
+   shows a strong trend, but it cannot give a confidence interval like the SLAM AUROC.
+3. The map is a v0 seed of 113 nodes. A fuller English Grammar Profile would raise
    coverage above the current 72.5% and give the graph more to work with.
-4. **The semantic text→node mapper is weak on its own** (this is one of our results, not
-   a hidden problem — see RQ2). The strong evidence source is still the rule-based mapper.
+4. The semantic text-to-node mapper is weak on its own. This is one of our results, not
+   a hidden problem (see RQ2). The strongest evidence source is still the rule-based
+   mapper.
 
-These limits are stated openly because, as the next sections show, two of our main
-findings are *negative results*, and honest negative results are still results.
+We state these limits openly. As the next sections show, two of our main findings are
+negative results, and honest negative results are still results.
 
 ---
 
-# 3. Practical Part — Building and Testing the Linguistic Knowledge Graph
+# 3. Practical Part: Building and Testing the Linguistic Knowledge Graph
 
 This section describes what was actually built and what the experiments found. It
 follows the order the guidelines ask for: first the research method and plan, then the
@@ -95,78 +97,81 @@ The plan has five steps:
 5. **Add an external check** with real IELTS speaking tests, to see if the system's
    reading of a learner agrees with a human examiner's band score.
 
-**How we keep the results reliable and repeatable.**
+To keep the results reliable and repeatable, we did four things.
 
-- The data split is **temporal per learner**: we fit on the learner's early days and
-  predict their later days. So we never let the model see the future — this is genuine
-  next-step prediction, not memorising.
-- The engine reads mastery **causally** (point-in-time): when it predicts a token on
+- The data split is temporal per learner. We fit on the learner's early days and predict
+  their later days. So we never let the model see the future. This is genuine next-step
+  prediction, not memorizing.
+- The engine reads mastery causally, that is, point-in-time. When it predicts a token on
   day *t*, it ignores every event after day *t*. This is what lets the same engine also
   replay how knowledge grew over time.
-- Every run is **seeded** (seed 0) and the sample of learners is fixed, so anyone can
+- Every run is seeded (seed 0) and the sample of learners is fixed, so anyone can
   reproduce the exact numbers. The committed result files (`docs/phase5/results.json`,
   `docs/phase6/`, `docs/phase7/results.json`, `docs/ielts-case-study/results.json`) hold
   the exact outputs.
-- The scoring code is **ported from the official SLAM `eval.py`** and pinned to its
-  self-test (accuracy .700, log-loss .613, AUROC .740, F1 .667), so our AUROC means the
-  same thing as the numbers on the original Duolingo leaderboard.
+- The scoring code is ported from the official SLAM `eval.py` and pinned to its self-test
+  (accuracy .700, log-loss .613, AUROC .740, F1 .667). So our AUROC means the same thing
+  as the numbers on the original Duolingo leaderboard.
 
-## 3.2 What Was Built — System Overview
+## 3.2 What Was Built: System Overview
 
 The system has four layers. A learner's text or exercise comes in on one side, and a
-coloured knowledge map comes out on the other side. [Figure 7: the journey of one
-learner turn through the system — `docs/phase6/journey.png`.]
+colored knowledge map comes out on the other side.
 
-1. **The static map** (`map/english-syntax-map.v0.json`). 113 grammar concepts (nodes)
-   from A1 to C2, connected by prerequisite edges. The same map is used for **every**
-   learner — learner data only *activates* nodes, it does not change the map. This is the
-   key design idea: the map is the shared "what English looks like", and each learner is
-   an overlay on top of it.
+**Figure 7** (`docs/phase6/journey.png`). The journey of one learner turn through the
+system.
 
-2. **The engine** (`klg_ai`, pure Python, no web code). This is the core. The pipeline,
-   which is a pure function of its inputs, is:
+1. **The static map** (`map/english-syntax-map.v0.json`). It has 113 grammar concepts
+   (nodes) from A1 to C2, connected by prerequisite edges. The same map is used for every
+   learner. Learner data only activates nodes; it does not change the map. This is the key
+   design idea. The map is the shared picture of "what English looks like", and each
+   learner is an overlay on top of it.
+
+2. **The engine** (`klg_ai`, pure Python, no web code). This is the core. The pipeline is
+   a pure function of its inputs:
 
    ```
    events ─▶ evidence (source-weighted, recency-decayed)
-          ─▶ GNN propagation (spread mastery to neighbours)
+          ─▶ GNN propagation (spread mastery to neighbors)
           ─▶ forgetting (old evidence decays)
           ─▶ threshold ─▶ status per node (known / interior_gap / frontier / further)
    ```
 
-   Every node also gets a **continuous mastery score in [0, 1]**, not only a yes/no
-   status. This is what makes inferred gaps "glow" in the viewer.
+   Every node also gets a continuous mastery score in [0, 1], not only a yes/no status.
+   This is what makes inferred gaps "glow" in the viewer.
 
-3. **The web API** (`klg_server`, FastAPI). Endpoints serve the map (`GET /api/map`), a
-   learner's status and mastery (`GET /api/learner/{id}/status`), a mastery timeline
-   (`/timeline`), the validation results (`GET /api/metrics`), and a stateless what-if
-   (`POST /api/status`) and a live tutor chat (`POST /api/chat`).
+3. **The web API** (`klg_server`, FastAPI). The endpoints serve the map (`GET /api/map`),
+   a learner's status and mastery (`GET /api/learner/{id}/status`), a mastery timeline
+   (`/timeline`), the validation results (`GET /api/metrics`), a stateless what-if
+   (`POST /api/status`), and a live tutor chat (`POST /api/chat`).
 
-4. **The viewer** (Vue 3 + Cytoscape.js). It draws the map, colours nodes by status and
-   sets their opacity by mastery (so confidence is visible), has a timeline scrubber that
-   replays learning and forgetting, a chat tab where the map lights up as you type, and a
-   Validation tab that shows the experiment results.
+4. **The viewer** (Vue 3 + Cytoscape.js). It draws the map. It colors nodes by status and
+   sets their opacity by mastery, so confidence is visible. It has a timeline scrubber
+   that replays learning and forgetting, a chat tab where the map lights up as you type,
+   and a Validation tab that shows the experiment results.
 
-The four node statuses are a pure function of `(graph, activated set)`:
+The four node statuses are a pure function of the graph and the activated set:
 
-- **known** — activated (enough evidence).
-- **interior_gap** — a node that is *not* activated but sits *between* two known nodes (it
-  has a known ancestor and a known descendant). This is the "nodes in between" feature —
-  the learner probably skipped it.
-- **frontier** — not activated, but all its direct prerequisites are known (ready to learn).
-- **further** — everything else.
+- known: the node is activated, which means it has enough evidence.
+- interior_gap: the node is not activated, but it sits between two known nodes (it has a
+  known ancestor and a known descendant). This is the "nodes in between" feature. The
+  learner probably skipped it.
+- frontier: the node is not activated, but all its direct prerequisites are known, so it
+  is ready to learn.
+- further: everything else.
 
 ## 3.3 Data and Its Sources
 
 We use two kinds of data: a large open dataset for the statistical experiments, and a
 small self-collected set of real exam recordings for the external check.
 
-**(a) Duolingo SLAM 2018 — `en_es` track.** This is the main dataset. It is the data
-from the 2018 Duolingo Shared Task on Second Language Acquisition Modeling. We use the
-`en_es` track, which is **English** learners whose first language is Spanish. We chose
-this track because the tokens are English words and they carry the grammar annotation
-(part of speech, morphology, dependency) that our mapper needs. The data is public but
-licence-gated on Harvard Dataverse, so it is **not** committed to the repository (the
-`data/` folder is git-ignored); the reproduction commands and the file ids are in
+**(a) Duolingo SLAM 2018 (`en_es` track).** This is the main dataset. It is the data from
+the 2018 Duolingo Shared Task on Second Language Acquisition Modeling. We use the `en_es`
+track, which is English learners whose first language is Spanish. We chose this track
+because the tokens are English words, and they carry the grammar annotation (part of
+speech, morphology, dependency) that our mapper needs. The data is public but
+license-gated on Harvard Dataverse, so it is not committed to the repository (the `data/`
+folder is git-ignored). The reproduction commands and the file ids are in
 `docs/phase5-validation.md`.
 
 | split | learners | exercises | token instances | mistake rate |
@@ -174,127 +179,127 @@ licence-gated on Harvard Dataverse, so it is **not** committed to the repository
 | en_es train | 2,593 | 824,012 | 2,622,957 | — |
 | en_es dev | — | — | 387,374 | 0.143 |
 
-One important detail we confirmed from the raw bytes: in SLAM **label 1 means the
-learner made a mistake**, so in our engine an event is *correct* when the label is 0.
-For the experiments we use a fixed, seeded sample of **500 learners** (75,512 held-out
-tokens), which is enough for stable AUROC and keeps runs fast.
+One important detail we confirmed from the raw bytes is the label direction. In SLAM,
+label 1 means the learner made a mistake, so in our engine an event is correct when the
+label is 0. For the experiments we use a fixed, seeded sample of 500 learners (75,512
+held-out tokens). This is enough for a stable AUROC and it keeps the runs fast.
 
 **(b) IELTS speaking mock tests (external case study).** To check the system against a
-real human judgement, we collected **11 IELTS speaking mock tests** from public YouTube
+real human judgment, we collected 11 IELTS speaking mock tests from public YouTube
 videos. Each one has a full transcript of the candidate speaking and a band score from
 3.5 to 9.0 given by a human examiner. So each test is real productive English plus a
-human-scored level — an outside "ground truth" that the system never saw during design.
-The raw transcripts are small and self-collected, so they *are* committed
-(`data/ielts/raw/`). The candidates' names were not anonymised because the videos are
+human-scored level. It is an outside "ground truth" that the system never saw during
+design. The raw transcripts are small and self-collected, so they are committed
+(`data/ielts/raw/`). We did not anonymize the candidates' names because the videos are
 already public.
 
-**Reliability of the sources.** SLAM is a peer-reviewed, widely used shared-task dataset,
-so it is reliable and comparable to other papers. The IELTS videos are weaker as a source
-(YouTube, small number, the band is for the whole test not for grammar only), so we treat
-them only as a **case study** that shows a trend, never as a statistical claim.
+SLAM is a peer-reviewed, widely used shared-task dataset, so it is reliable and
+comparable to other papers. The IELTS videos are weaker as a source (YouTube, small
+number, and the band is for the whole test, not for grammar only), so we treat them only
+as a case study that shows a trend, never as a statistical claim.
 
-**The map source.** The 113 nodes and their levels come from the CEFR and the English
-Grammar Profile (the corpus-based description of what learners can do at each CEFR
-level). The map is a curated v0 seed; it is meant to grow toward the full profile later.
+The 113 nodes and their levels come from the CEFR and the English Grammar Profile, which
+is the corpus-based description of what learners can do at each CEFR level. The map is a
+curated v0 seed, and it is meant to grow toward the full profile later.
 
-## 3.4 Technical Details — Models, Parameters, Tools, Hardware
+## 3.4 Technical Details: Models, Parameters, Tools, Hardware
 
 This part lists the technical choices and *why* we made them, as the guidelines ask.
 
 ### 3.4.1 The engine's models and parameters
 
-- **Evidence (direct scores).** Each event is weighted by its source — graded review >
-  productive dialog > simple exposure — because a graded answer is stronger proof of
-  knowledge than just seeing a word. Evidence is decayed by recency. A node's direct
+- **Evidence (direct scores).** Each event is weighted by its source (graded review >
+  productive dialog > simple exposure), because a graded answer is stronger proof of
+  knowledge than just seeing a word. Evidence is also decayed by recency. A node's direct
   score is the source-weighted, time-decayed average of its events. *Why:* it matches the
   common-sense order of how much each kind of evidence tells us.
 - **Propagation (the GNN).** A message-passing graph network (built on PyTorch Geometric)
-  spreads mastery along the prerequisite edges: a known node lifts its neighbours a
-  little. Weights are fixed at `prop_alpha_back = 0.5` (a known dependent gives some
+  spreads mastery along the prerequisite edges, so a known node lifts its neighbors a
+  little. The weights are fixed at `prop_alpha_back = 0.5` (a known dependent gives some
   evidence its prerequisite is known) and `prop_alpha_fwd = 0.15` (a known prerequisite
-  makes the next node *ready*, but readiness is weaker than mastery). *Why these values:*
-  backward inference (you almost surely know the prerequisite of something you mastered)
-  is stronger than forward inference (knowing the prerequisite does not mean you learned
-  the next thing yet), so back > fwd. The lift is **clamped below the known threshold**
-  (`inferred_ceiling`) so that pure inference can make a gap *glow* but can never fake a
-  "known" — interior gaps do not fill themselves in.
+  makes the next node ready, but readiness is weaker than mastery). *Why these values:*
+  backward inference is stronger than forward inference. If you mastered something, you
+  almost surely know its prerequisite; but knowing the prerequisite does not mean you
+  learned the next thing yet. So back > fwd. The lift is clamped below the known threshold
+  (`inferred_ceiling`), so pure inference can make a gap glow but it can never fake a
+  "known". This way interior gaps do not fill themselves in.
 - **Forgetting.** Old evidence decays with an exponential curve (about a 30-day
   half-life). *Why exponential:* it is the standard shape from the forgetting-curve
-  literature and keeps the model simple and interpretable.
+  literature, and it keeps the model simple and easy to read.
 - **Threshold and mastery.** The continuous mastery in [0, 1] is turned into the discrete
-  `known` status by a fixed threshold; the inferred ceiling sits just under it.
+  `known` status by a fixed threshold. The inferred ceiling sits just under it.
 - **Calibration.** To turn mastery into a probability of a correct answer (for the
-  prediction task), we fit one global **Platt scaling** (a 1-D logistic) on the training
-  set. *Why:* AUROC is rank-based so calibration does not change it, but it makes the
-  log-loss and accuracy meaningful and comparable.
+  prediction task), we fit one global Platt scaling (a 1-D logistic) on the training set.
+  *Why:* AUROC is rank-based, so calibration does not change it, but it makes the log-loss
+  and accuracy meaningful and comparable.
 
 ### 3.4.2 The semantic mapper (for free text)
 
-- **Embedder:** `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), pinned to the
-  CPU so the vectors are bit-stable and the results reproduce exactly. *Why MiniLM:* it is
-  small, fast, and a standard sentence encoder; we do not need a huge model for a
-  similarity lookup.
-- **Node vectors:** each node is embedded from the text `"<label>. <description>
-  (category: <cat>)"`. A token (or a turn) is embedded and matched to nodes by cosine
-  similarity, taking the top-k (k = 3) above a threshold (0.25 for the offline study,
-  0.22 in the live chat because a whole sentence lands at a more "mixed" point).
-- **K-BERT variant (the RQ2 toggle):** the only thing that changes is *which node matrix
-  we match against*. The K-BERT matrix blends each node's own vector with the vector of
-  its 1-hop prerequisite neighbours (`0.25·neighbours + 0.75·own`, re-normalised). This is
-  the frozen-encoder version of K-BERT's idea of injecting graph knowledge into the
+- **Embedder.** We use `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), pinned
+  to the CPU so the vectors are bit-stable and the results reproduce exactly. *Why MiniLM:*
+  it is small, fast, and a standard sentence encoder, and we do not need a huge model for
+  a similarity lookup.
+- **Node vectors.** Each node is embedded from the text `"<label>. <description>
+  (category: <cat>)"`. A token or a turn is embedded and matched to nodes by cosine
+  similarity, taking the top-k (k = 3) above a threshold (0.25 for the offline study, 0.22
+  in the live chat, because a whole sentence lands at a more "mixed" point).
+- **K-BERT variant (the RQ2 toggle).** The only thing that changes is which node matrix we
+  match against. The K-BERT matrix blends each node's own vector with the vector of its
+  1-hop prerequisite neighbors (`0.25·neighbors + 0.75·own`, re-normalized). This is the
+  frozen-encoder version of K-BERT's idea of injecting graph knowledge into the
   representation.
 
-### 3.4.3 Personalisation (KGT) and the comparison baseline
+### 3.4.3 Personalization (KGT) and the comparison baseline
 
-- **KGT (Knowledge Graph Tuning):** a closed-form, no-gradient rule. For each prerequisite
-  edge it computes a `(back, fwd)` multiplier from the learner's own feedback: agreement
-  reinforces an edge, contradiction weakens exactly the message it falsifies, and a factor
-  near 0 removes the edge. The multipliers are applied *before* normalisation so the
-  propagation stays a proper weighted average. *Why closed-form:* it is cheap and every
-  change comes with a human-readable reason.
-- **Per-learner retrain (the baseline we compare KGT against):** the *same* per-edge space,
-  but fitted by gradient descent — full-batch **Adam**, 30 epochs, learning rate 0.05, with
-  L2 anchoring at the global weights (≈222 parameters per learner). *Why the same space:*
-  so the comparison is fair and isolates the *fitting strategy* (closed-form vs gradient),
-  not the model.
+- **KGT (Knowledge Graph Tuning).** This is a closed-form rule with no gradients. For each
+  prerequisite edge it computes a `(back, fwd)` multiplier from the learner's own feedback:
+  agreement reinforces an edge, contradiction weakens exactly the message it falsifies, and
+  a factor near 0 removes the edge. The multipliers are applied before normalization, so
+  the propagation stays a proper weighted average. *Why closed-form:* it is cheap, and
+  every change comes with a human-readable reason.
+- **Per-learner retrain (the baseline we compare KGT against).** This uses the same
+  per-edge space, but it is fitted by gradient descent: full-batch Adam, 30 epochs,
+  learning rate 0.05, with L2 anchoring at the global weights (about 222 parameters per
+  learner). *Why the same space:* so the comparison is fair and isolates the fitting
+  strategy (closed-form vs gradient), not the model.
 
 ### 3.4.4 Baselines
 
-- **DKT (Deep Knowledge Tracing):** an in-repo LSTM over the same node-tagged sequence
+- **DKT (Deep Knowledge Tracing).** An in-repo LSTM over the same node-tagged sequence
   (order only, no graph), trained for 10 epochs. This is the "sequence model" side of RQ1.
-- **Per-skill mean** (item difficulty), **per-user mean** (learner ability), **global
-  mean** (chance). These cheap statistical baselines show how much signal is in difficulty
-  and ability alone.
+- **Simple statistics.** Per-skill mean (item difficulty), per-user mean (learner
+  ability), and global mean (chance). These cheap baselines show how much signal is in
+  difficulty and ability alone.
 
 ### 3.4.5 Tools and hardware
 
-- **Languages / libraries:** Python for the engine, **PyTorch** + **PyTorch Geometric**
-  for the GNN propagation and the DKT/retrain models, **sentence-transformers** for the
-  embeddings, **FastAPI** for the API, and **Vue 3 + Vite + TypeScript + Pinia +
-  Cytoscape.js** for the viewer. *Why:* PyTorch/PyG are the standard for graph neural
-  networks; FastAPI gives a typed, documented API quickly; Cytoscape.js is made for
-  drawing graphs in the browser.
-- **Hardware:** all experiments run on a laptop (Apple M1 Pro, PyTorch using 8 threads).
-  No GPU or cluster is needed — this is on purpose, because a cheap, laptop-sized system is
-  part of the contribution (especially for the cost result in RQ5).
+- **Languages and libraries.** Python for the engine; PyTorch and PyTorch Geometric for
+  the GNN propagation and the DKT/retrain models; sentence-transformers for the
+  embeddings; FastAPI for the API; and Vue 3 + Vite + TypeScript + Pinia + Cytoscape.js
+  for the viewer. *Why:* PyTorch and PyG are the standard for graph neural networks;
+  FastAPI gives a typed, documented API quickly; and Cytoscape.js is made for drawing
+  graphs in the browser.
+- **Hardware.** All experiments run on a laptop (Apple M1 Pro, PyTorch using 8 threads).
+  No GPU or cluster is needed. This is on purpose, because a cheap, laptop-sized system is
+  part of the contribution, especially for the cost result in RQ5.
 
 ## 3.5 Experiments and Results
 
 We now go through the experiments one research question at a time. The main task is the
 same for RQ1, RQ3, RQ4, and RQ5: predict whether a learner's next token will be correct,
-and measure it with **AUROC** (area under the ROC curve; 0.5 is chance, 1.0 is perfect).
-AUROC is the right metric here because the data is unbalanced (only 14% of tokens are
-mistakes), so plain accuracy is not useful — a model that always says "correct" already
-scores 86% accuracy but learns nothing. We also report the **cold-node** AUROC: tokens on
-nodes the learner *never practised*, which is the hardest slice and the real test for the
-graph.
+and measure it with AUROC (the area under the ROC curve, where 0.5 is chance and 1.0 is
+perfect). AUROC is the right metric here because the data is unbalanced. Only 14% of
+tokens are mistakes, so plain accuracy is not useful. A model that always says "correct"
+already scores 86% accuracy but learns nothing. We also report the cold-node AUROC. These
+are tokens on nodes the learner never practiced, which is the hardest slice and the real
+test for the graph.
 
-### 3.5.1 RQ1 — Graph vs. Sequence
+### 3.5.1 RQ1: Graph vs. Sequence
 
-RQ1 asks which construction approach best models the interdependence of English grammar.
-In practice this becomes: can the structural graph engine predict next-step correctness
-as well as a neural sequence model (DKT)? We compare the engine against DKT and the three
-statistical baselines on the 500-learner sample.
+RQ1 asks which construction approach best models the way English grammar rules depend on
+each other. In practice the question becomes: can the structural graph engine predict
+next-step correctness as well as a neural sequence model (DKT)? We compare the engine
+against DKT and the three statistical baselines on the 500-learner sample.
 
 | Model | AUROC | AUROC (cold) | Log-loss |
 |---|---:|---:|---:|
@@ -310,20 +315,22 @@ statistical baselines on the 500-learner sample.
 the baselines on Duolingo SLAM. The engine (blue) tracks DKT (red) closely and sits well
 above item difficulty (orange) and chance (the diagonal).
 
-**What this shows.** The structural engine reaches **0.641**, which is close to the neural
-DKT model (**0.656**) and clearly above item difficulty (0.605) and chance (0.500). This
-is the key RQ1 result: a coarse, *untrained* prerequisite graph carries most of the signal
-that a same-skill LSTM gets from the order of answers. That is encouraging for a
-representation whose real job is to *visualise* knowledge, not to win a prediction
-leaderboard. We are honest that learner *ability* (the per-user mean, 0.649) is also a
-strong baseline — but unlike a single ability number, the engine produces an interpretable,
-node-by-node map of what the learner knows.
+The engine scores 0.641. DKT, the neural sequence model, gets 0.656, so it is a little
+ahead but not by much. Item difficulty sits lower at 0.605, and chance is 0.500. For us
+the gap that matters is the one between the engine and chance, and it is wide. Think about
+what the engine had to work with. A rough prerequisite graph, with weights we never
+trained. From that alone it picks up almost as much signal as an LSTM that reads the order
+of the answers. We did not expect it to win a leaderboard, and it does not. Its job is to
+show the knowledge, not to top a table. One honest note. Learner ability on its own (the
+per-user mean, 0.649) is already a strong baseline. But an ability number is just one
+value. The engine gives a node-by-node map of what the learner knows, and you can actually
+read it.
 
-### 3.5.2 RQ2 — Standard vs. Knowledge-Injected Embeddings (BERT vs. K-BERT)
+### 3.5.2 RQ2: Standard vs. Knowledge-Injected Embeddings (BERT vs. K-BERT)
 
 RQ2 asks whether semantic models can map learner text to the right graph nodes, and
 whether injecting graph knowledge (K-BERT) beats plain embeddings (BERT). We measure this
-*intrinsically*: the rule-based morphosyntactic mapper is treated as the silver standard
+intrinsically. The rule-based morphosyntactic mapper is treated as the silver standard
 (it reads the official grammar tags, so it is correct by construction), and we ask how
 close an unsupervised embedding mapper gets using only the token's text in context.
 
@@ -333,56 +340,62 @@ close an unsupervised embedding mapper gets using only the token's text in conte
 | BERT | 0.134 | 0.144 | 0.668 |
 | K-BERT | 0.127 | 0.141 | 0.677 |
 
-**What this shows — a negative result, on purpose.** Two things. First, **K-BERT ≈ BERT**:
-adding the 1-hop prerequisite neighbours into each node's vector gives no consistent gain
-(0.134 vs 0.127; a threshold sweep even flips the order). The prerequisite structure is a
-*learning-order* signal, which is mostly unrelated to the surface meaning a frozen
-sentence-encoder captures, so injecting it does not help the match. Second, **both
-embedding mappers are far below the rule mapper** (F1 ≈ 0.13 vs 1.0). A frozen MiniLM is
-driven by topic and vocabulary, so it finds lexically clear concepts (articles,
-frequency adverbs, *can* for ability) but confuses construction-level ones (it sends most
-*present simple* tokens to pronoun or structural nodes). The honest conclusion: for mapping
-evidence to nodes, the auditable **rule mapper is the stronger source**; embeddings are a
-*complement* for genuinely unlabelled free text, not a replacement.
+This is a negative result. We report it anyway, because it is useful to know. Two things
+stood out. The first one: K-BERT did not beat BERT. We added each node's 1-hop
+prerequisite neighbors into its vector, and the score barely moved (0.134 vs 0.127). A
+small change in the threshold even flips which one is ahead. Why so flat? The prerequisite
+edges are a learning-order signal. A frozen sentence-encoder cares about surface meaning,
+not learning order, so feeding it the neighbors does not really help. The second thing is
+bigger. Both embedding mappers are far behind the rule mapper, F1 around 0.13 against 1.0.
+A frozen MiniLM goes by topic and vocabulary. So it does fine on words that are lexically
+clear, like articles, frequency adverbs, or *can* for ability. But it gets construction
+lost. Most *present simple* tokens end up tagged as pronouns or structural nodes. The
+takeaway is simple. For turning evidence into nodes, the rule mapper is the stronger
+source, and we can audit it. Embeddings still help on free text that has no labels, but as
+a complement, not a replacement.
 
-Interestingly, when we feed the noisy K-BERT tags into the full engine (the *extrinsic*
-test), the engine still predicts at **AUROC 0.670** on a small dev sample — as good as the
-rule-based engine. So the per-token noise (F1 ≈ 0.13) largely **averages out** at the
-prediction level: the tags still carry enough per-node difficulty signal. This mirrors the
-RQ3 theme below — the value of the structure is representational, not a prediction lift.
+There is a twist, though. We took those noisy K-BERT tags and fed them into the full engine
+anyway (this is the extrinsic test). The engine still reached AUROC 0.670 on a small dev
+sample, about the same as the rule-based engine. How can wrong tags still work? Because the
+noise mostly cancels out once you predict at the level of a whole node and a whole learner.
+Any single tag is often wrong, but together they still carry enough difficulty signal per
+node. It is the same lesson as RQ3 below. The structure helps you represent the knowledge.
+It does not lift the prediction.
 
-**The chat demo.** To show the pipeline end-to-end we built a chat tab (`POST /api/chat`).
-A learner types English, each turn is mapped to nodes by the validated mapper, the nodes
-light up on the map in real time, and a tutor (Gemini, or a deterministic mock with no
-key) replies. The evidence is **graded**: the mapper only *proposes* concepts, and a grading
-step checks each one — was it actually used? was it correct? Wrong usage becomes negative
-evidence, so a broken sentence shows as "used incorrectly ✗" instead of lighting the
-concept up as known. (Gemini is used here only as a *tool* inside the system, never as a
-source of facts we cite — per the VGTU rule.)
+We also built a small chat tab (`POST /api/chat`) to show the whole pipeline end to end.
+You type English. Each turn is mapped to nodes by the validated mapper, the matching nodes
+light up on the map straight away, and a tutor replies (Gemini, or a fixed mock when there
+is no key). The evidence is graded, not just trusted. The mapper proposes the concepts, and
+a grading step then asks two questions about each one: was it really used, and was it used
+correctly? If a concept was used wrongly, it turns into negative evidence, so a broken
+sentence shows up as "used incorrectly ✗" instead of lighting the node as known. One note
+for the rules: Gemini is only a tool inside the system here. We never cite it as a source
+of facts, as the VGTU guidelines require.
 
-### 3.5.3 RQ3 — Graph Propagation: Representational, Not Predictive
+### 3.5.3 RQ3: Graph Propagation Is Representational, Not Predictive
 
 RQ3 asks which propagation mechanism best spreads mastery across related concepts to find
 hidden gaps. We test it by turning propagation off and on (the ablation rows in the RQ1
 table).
 
-The result is a clean **null on prediction**: AUROC is 0.641 with propagation and 0.641
-without it; on the cold slice it stays at 0.500 either way. This is expected and
-explainable — the dev tokens almost always land on nodes the learner already practised,
-where the direct evidence dominates and propagation (which only lifts evidence-*poor*
-nodes) cannot move the prediction.
+On prediction, the result is a clean null. AUROC is 0.641 with propagation and 0.641
+without it. On the cold slice it stays at 0.500 either way. This did not surprise us. Most
+dev tokens fall on nodes the learner already practiced, and there the direct evidence is in
+charge. Propagation only lifts nodes that are short of evidence, so on these tokens it has
+nothing to move.
 
-But propagation's real value is **representational**, and there it clearly helps: on the
-cold nodes it supplies an inferred mastery for **76%** of cases (for example, an unseen
-*present perfect* lifted to about 0.29 from its known prerequisites), where turning
-propagation off leaves a flat zero. This is exactly the interior-gap "glow" the viewer
-shows. Propagation helps you *see* a plausible knowledge state; it does not help predict a
-first attempt (which is driven by difficulty and ability).
+But prediction is not the only thing propagation is for. Its real job is to fill in the
+picture, and there it clearly helps. On the cold nodes, the ones the learner never touched,
+it gives an inferred mastery in 76% of cases. An unseen *present perfect*, for example,
+gets lifted to about 0.29 from the prerequisites the learner does know. Turn propagation
+off and the same node sits at a flat zero. That lift is the interior-gap "glow" you see in
+the viewer. So propagation lets you see a believable knowledge state. It does not tell you
+whether the next answer will be right, because that comes from difficulty and ability.
 
-**We also removed the obvious objection.** A reviewer could say the weights were never
-fitted, so maybe a *trained* graph would predict better. So we trained the propagation
-weights on the SLAM data (a global fit, and also a 2-scalar fit, by Adam). The result does
-not move:
+We still wanted to kill the obvious objection. Someone could say: you never fitted those
+weights, so maybe a trained graph would predict better. Fair point. So we trained them on
+the SLAM data, once as a global per-edge fit and once as just two scalars, both with Adam.
+Nothing moved:
 
 | Model | AUROC | AUROC (cold) |
 |---|---:|---:|
@@ -391,27 +404,28 @@ not move:
 | **Engine + trained propagation (per-edge)** | **0.641** | **0.505** |
 | Engine + trained propagation (2-scalar) | 0.641 | 0.500 |
 
-So *even fitted to the data*, the prerequisite graph carries no predictive signal for
-next-step correctness on SLAM. This upgrades the Phase-5 hedge into a firm finding: the
-graph **illustrates** knowledge, the direct evidence **predicts** it.
+So even after training, the prerequisite graph adds no predictive signal for next-step
+correctness on SLAM. Before, the most we could say was that the weights had never been
+tuned. Now we can say it plainly. The graph illustrates the knowledge, and the direct
+evidence predicts it.
 
-### 3.5.4 RQ4 — Forgetting
+### 3.5.4 RQ4: Forgetting
 
-RQ4 asks how to put forgetting and skill decay into the update rule. We test it by turning
-the forgetting curve off and on (again the ablation rows): AUROC is 0.641 with forgetting
-and 0.640 without — a **negligible** difference. The reason is simple and we state it
-plainly: SLAM only covers about 30 days, which is too short a window for a 30-day-half-life
-decay to separate fresh evidence from stale evidence. The mechanism is validated
-*structurally* (the timeline scrubber in the viewer really does replay growth and
-forgetting), and it is expected to matter on a longer history (for example months of
-spaced-repetition reviews), not on a 30-day beginner window.
+RQ4 is about forgetting and skill decay. We test it the same way, by switching the
+forgetting curve off and on. The numbers barely move: 0.641 with forgetting, 0.640 without.
+The reason is almost obvious once you look at the data. SLAM only covers about 30 days. Our
+decay has a 30-day half-life, so inside such a short window fresh evidence and stale
+evidence look nearly the same, and the curve has no room to act. The mechanism itself is
+fine, and you can watch it work in the viewer, where the timeline scrubber replays the
+growth and the forgetting. It should start to matter on longer histories, say a few months
+of spaced-repetition reviews. On a 30-day beginner window it cannot.
 
-### 3.5.5 RQ5 — Personalisation: KGT vs. Full Retraining
+### 3.5.5 RQ5: Personalization, KGT vs. Full Retraining
 
-RQ5 is the practical question: to personalise per learner, is it better to retrain the
+RQ5 is the practical question. To personalize per learner, is it better to retrain the
 model per user, or to use a lightweight method like Knowledge Graph Tuning (KGT)? We give
-both methods the **same** thing to learn (a `(back, fwd)` multiplier per prerequisite
-edge) so the comparison is fair, and we measure accuracy **and** cost.
+both methods the same thing to learn (a `(back, fwd)` multiplier per prerequisite edge) so
+the comparison is fair, and we measure both accuracy and cost.
 
 | | Engine (global) | **Engine + KGT** | Engine + per-learner retrain |
 |---|---:|---:|---:|
@@ -423,37 +437,40 @@ edge) so the comparison is fair, and we measure accuracy **and** cost.
 **Figure 9** (`docs/work2-figures/fig9_kgt_cost_rq5.png`). KGT vs. full retraining: equal
 AUROC (0.6406), but cost on a log scale shows the ×90 gap (4.0 vs. 363.4 ms per learner).
 
-**What this shows — the answer to RQ5 is KGT, and the margin is the cost.** Both methods
-reach the *same* predictive fit (0.6406, same as the global engine — personalisation, like
-propagation, is representational rather than a ranking lift here). But KGT personalises at
-**+0.9 ms per learner** over the global engine, which is about **×90 cheaper** than the
-gradient retrain (4.0 ms vs 363.4 ms), and every edge change comes with a human-readable
-reason. KGT is not a no-op: it fires on **500 / 500 learners** (about 12 edge changes each)
-and the AUROC null holds across a sweep of its knobs.
+The answer to RQ5 is KGT, and the whole difference is cost. On accuracy the two methods
+tie. Both land at 0.6406, the same as the plain global engine, because personalization here
+is representational, not a ranking lift (the same story as propagation). Cost is where they
+split. KGT adds only about 0.9 ms per learner on top of the global engine. The gradient
+retrain needs 363.4 ms. That is roughly 90 times more for the same accuracy. And KGT
+explains itself: every edge it changes comes with a reason you can read. It is also not
+doing nothing. It fired on all 500 of the 500 learners, about 12 edge changes each, and the
+tie in AUROC held no matter how we set its knobs.
 
-**A worked example (the built-in "struggling" learner).** This learner answers a B1/B2
-topic, *Defining Relative Clauses*, correctly 4/4 times, but fails its prerequisite,
-*Relative Pronouns*, 0/4 times. Without KGT, the graph wrongly lifts *Relative Pronouns* to
-the inference ceiling (mastery 0.45) just from its neighbours — even though the learner
-fails it every time. With KGT, that unearned inference is cut to 0.15, and the system can
-explain *why*:
+Take the built-in "struggling" learner as an example. This learner gets a B1/B2 topic,
+*Defining Relative Clauses*, right every time, 4 out of 4. But the prerequisite under it,
+*Relative Pronouns*, they fail every time, 0 out of 4. Without KGT the graph does something
+silly. It sees the strong neighbor and lifts *Relative Pronouns* up to the inference
+ceiling, mastery 0.45, even though the learner has never once got it right. KGT catches the
+contradiction and cuts that unearned lift down to 0.15. And it can say why, in words:
 
 > *"Knows 'Defining Relative Clauses' (4/4 correct) but struggles with its prerequisite
 > 'Relative Pronouns' (0/4 correct) — backward inference ×0.16."*
 
-We also found a nice detail: the gradient retrain *cannot even reach* this case, because
-the offending node sits exactly at the inference ceiling where the clamp's gradient is
-zero, so no learning signal flows to it. The closed-form rule fixes it directly. So KGT is
-not only cheaper — on this kind of contradiction it is also *more able*.
+There is a nice detail here. The gradient retrain cannot even fix this case. The node is
+parked right at the inference ceiling, and at the ceiling the clamp makes the gradient
+zero, so no learning signal reaches the bad edge. The closed-form rule has no such blind
+spot. It just cuts the edge. So on this kind of contradiction KGT is not only cheaper. It
+is the one of the two that actually works.
 
-### 3.5.6 External Validation — The IELTS Case Study
+### 3.5.6 External Validation: The IELTS Case Study
 
-The SLAM experiments are statistical but indirect (next-token correctness). To check the
-system against a direct human judgement of overall level, we ran the 11 IELTS speaking
-tests through it and compared the system's reading of each candidate to the examiner's band
-score. The system's reading is a "centre of mass" over CEFR levels (how high up the map the
-known nodes sit). We measure agreement with **Pearson correlation** between the band and
-the system's CEFR index, and we test three settings of the text→node mapper.
+The SLAM experiments are statistical but indirect, because they only look at next-token
+correctness. To check the system against a direct human judgment of overall level, we ran
+the 11 IELTS speaking tests through it and compared the system's reading of each candidate
+to the examiner's band score. The system's reading is a "center of mass" over CEFR levels,
+that is, how high up the map the known nodes sit. We measure agreement with the Pearson
+correlation between the band and the system's CEFR index, and we test three settings of the
+text-to-node mapper.
 
 | Mapper setting | Pearson(band, system CEFR) | Top level reached |
 |---|---:|---|
@@ -465,41 +482,43 @@ the system's CEFR index, and we test three settings of the text→node mapper.
 index for the 11 IELTS tests, three mapping arms. The Gemini-tagging arm (green) fits the
 human bands best (r = 0.90); the weak embedding mapper (orange) is almost flat (r = 0.52).
 
-**What this shows.** When the evidence→node mapping has enough recall, the engine tracks
-real IELTS proficiency **strongly** (r = 0.90, n = 11). The jump from 0.52 to 0.90 comes
-entirely from improving the *mapping*, not the graph engine — which confirms the RQ2
-finding from the other side: the frozen-embedding mapper was the bottleneck, not the
-representation. As before, Gemini is used only as a *tool* (here, to propose candidate tags
-from the node catalog); it is never cited as a source of knowledge. We are careful to call
-this a **case study**: n = 11 is small, the band covers the whole test (not grammar only),
-and the system tops out at C1 (no C2 was reached). It shows a strong, real-world trend, not
-a statistical guarantee.
+Once the mapping has enough recall, the engine follows the real IELTS level closely:
+r = 0.90 over the 11 tests. The interesting part is where that jump came from. We went from
+r = 0.52 to r = 0.90 without touching the graph engine at all. All we changed was the
+mapping. That is the RQ2 result seen from the other side: the weak link was the
+frozen-embedding mapper, not the representation underneath it. Gemini, as before, is only a
+tool here. It proposes candidate tags from the node list, and we never cite it as a source
+of knowledge. And we are careful to call this a case study, not a proof. There are only 11
+tests, the band grades the whole speaking test rather than grammar alone, and the system
+never reaches C2 (it stops at C1). So this is a strong real-world trend, not a guarantee.
 
 ## 3.6 Comparison with Other Work and Discussion
 
-**Against the SLAM leaderboard.** The top SLAM systems reach about 0.82 AUROC, higher than
-our 0.64. But they get there with rich *lexical* features — the exact word, the exact user,
-spelling, and so on — which our model deliberately leaves out. Our model is purely
-*structural* (grammar nodes and prerequisite edges), so 0.64 from structure alone, close to
-a sequence model, is the fair and meaningful comparison for our question, not the absolute
-top of the board.
+How does our 0.64 compare to the best SLAM systems? They reach about 0.82, so on paper they
+are well ahead of us. But this is not a fair race. Those systems lean on a lot of lexical
+information: the exact word, who the user is, the spelling, and more. We left all of that
+out on purpose. Our model reads only the grammar structure, which is the nodes and the
+prerequisite edges between them. So the number to look at is not 0.82. It is that grammar
+structure on its own, with no lexical help, already gets close to a sequence model. For the
+question we asked, that is the result that matters.
 
-**The one theme across all five questions.** The same pattern appears again and again:
-**the direct evidence predicts, and the graph illustrates.** Propagation (RQ3),
-personalisation (RQ5), and even the trained weights do not raise the prediction AUROC — but
-they do produce a corrected, explainable, visual knowledge state (the interior-gap glow,
-the per-edge reasons, the timeline). For a thesis whose aim is to *represent and visualise*
-a learner's knowledge — not to recommend the next exercise — this is the right outcome, and
-the IELTS case study (r = 0.90) shows the representation does line up with real proficiency.
+One pattern came back in every experiment. The direct evidence is the part that predicts.
+The graph is the part that illustrates. We saw it in RQ3, again in RQ5, and even after we
+trained the weights. None of them pushed the prediction AUROC up. What they did instead was
+give a cleaner and more explainable picture of the learner: the interior gaps light up, each
+edge change carries a reason, and the timeline shows the knowledge growing. We think that is
+fine. The goal of this thesis was never to pick the next exercise. It was to model the
+knowledge and show it. And the IELTS check (r = 0.90) tells us the picture is not only nice
+to look at. It tracks how strong the learners really are.
 
-**Strengths.** The system is interpretable (every status and every edge change has a
-reason), cheap (it runs on a laptop, and KGT is ×90 cheaper than retraining), visual, and
-honest about its negative results.
-
-**Weaknesses.** The semantic text mapper is weak on its own (RQ2); the map is a 113-node
-seed with thin upper-CEFR coverage; the SLAM window is short and beginner-heavy; and the
-external check is a small case study. None of these break the main claim, but they mark
-where the next work should go.
+Like any system, ours is good at some things and weak at others. We want to be honest about
+both. The good parts first. You can always see why it said what it said. It runs on a normal
+laptop. KGT is around 90 times cheaper than retraining. And where a result was negative, we
+wrote the negative result down instead of hiding it. Now the weak parts. The text mapper on
+its own is not good, as RQ2 showed. The map is still only a 113-node seed, so the higher
+CEFR levels are thin. SLAM is short, and most of it is beginner data. The IELTS part is a
+small case study, not a large test. None of this breaks the main story. It just shows where
+the next work has to go.
 
 ## 3.7 Limitations and Threats to Validity
 
@@ -512,69 +531,68 @@ where the next work should go.
   only covers 72.5% of tokens, because the map is a v0 seed; the uncovered tokens fall back
   to a base rate and add no signal.
 - **Reproducibility.** All runs are seeded and the result files are committed, so the exact
-  numbers can be reproduced; but the licence-gated SLAM data must be downloaded separately.
+  numbers can be reproduced; but the license-gated SLAM data must be downloaded separately.
 
 ---
 
 # 4. Conclusions
 
-The conclusions are written one per research question, and each one is stated with a
-number, as the guidelines ask. The aim of the thesis was to *design, build, and test* a
-system that represents and visualises a learner's English-grammar knowledge as a graph.
-That aim is met: the system is built and it is validated on real data.
+As the guidelines ask, we give one conclusion per research question, each with a number.
+The aim was to design, build, and test a system that models a learner's English grammar as
+a graph and shows it. We did that, and we tested it on real data. Here is what each
+question gave back.
 
-1. **A prerequisite graph is competitive with a sequence model (RQ1).** Run as a
-   knowledge-tracing predictor on Duolingo SLAM, the structural engine reaches
-   **AUROC 0.641**, close to a neural DKT model (0.656) and well above item difficulty
-   (0.605) and chance (0.500). So a coarse, untrained grammar graph carries most of the
-   signal a same-skill sequence model finds — which is enough for a representation whose
-   job is visualisation. The graph approach is therefore a suitable map for English grammar.
+1. **A prerequisite graph is competitive with a sequence model (RQ1).** As a
+   knowledge-tracing predictor on Duolingo SLAM, the engine reached AUROC 0.641. DKT, a
+   neural sequence model, got 0.656. Item difficulty got 0.605, and chance is 0.500. So a
+   rough, untrained grammar graph already carries most of the signal a same-skill sequence
+   model finds. For a representation whose job is to show knowledge, that is more than
+   enough. The graph is a good map for English grammar.
 
-2. **Knowledge injection gives no advantage for evidence→node mapping (RQ2).** Frozen
-   sentence embeddings recover the rule-based mapping only weakly (**micro-F1 ≈ 0.13** vs
-   the rule oracle's 1.0), and the knowledge-injected K-BERT variant is statistically
-   indistinguishable from plain BERT (0.134 vs 0.127). The conclusion is a clear negative
-   result: for mapping grammar evidence, the auditable rule mapper is the stronger source,
-   and graph injection into a frozen encoder does not help. Embeddings remain a complement
-   for free, unlabelled text.
+2. **Knowledge injection gives no advantage for evidence-to-node mapping (RQ2).** Frozen
+   sentence embeddings recovered the rule-based mapping only weakly, micro-F1 around 0.13
+   against the rule oracle's 1.0. Adding graph knowledge (K-BERT) did not help: 0.127 versus
+   BERT's 0.134, a tie within noise. This is a clean negative result. For turning grammar
+   evidence into nodes, the rule mapper wins, and we can audit it. Embeddings still earn
+   their place on free text with no labels, but only as a backup.
 
-3. **Graph propagation is representational, not predictive (RQ3).** Turning propagation on
-   or off does not change the prediction AUROC (0.641 vs 0.641), and this holds **even when
-   the weights are trained** on the data (0.641). But propagation supplies an inferred
-   mastery for **76%** of cold (never-practised) nodes, which is exactly the interior-gap
-   "glow" the viewer shows. So the graph's value is to *illustrate* a plausible knowledge
-   state, while the direct evidence does the predicting.
+3. **Graph propagation is representational, not predictive (RQ3).** Switch propagation on
+   or off and the prediction AUROC does not budge (0.641 either way). Train the weights and
+   it still does not budge. So on prediction, the graph adds nothing. But it does fill in
+   the picture: on 76% of the cold nodes, the ones never practiced, it supplies an inferred
+   mastery, which is the interior-gap glow in the viewer. The graph illustrates the state.
+   The direct evidence predicts it.
 
-4. **Forgetting needs a longer history than SLAM provides (RQ4).** Adding the forgetting
-   curve changes the AUROC by only 0.001 (0.641 vs 0.640), because SLAM's ~30-day window is
-   too short for a 30-day-half-life decay to act. The mechanism is validated structurally
-   (the timeline scrubber replays growth and decay) and is expected to matter on longer,
-   spaced-repetition histories.
+4. **Forgetting needs a longer history than SLAM gives us (RQ4).** Turning the forgetting
+   curve on changes the AUROC by 0.001 (0.641 vs 0.640). SLAM is only about 30 days, and a
+   30-day half-life cannot do much in 30 days. The mechanism works, and you can replay it in
+   the viewer, but it needs longer histories, like months of spaced-repetition reviews, to
+   show its value.
 
-5. **Lightweight tuning beats full retraining for personalisation (RQ5).** KGT and a
-   per-learner gradient retrain reach the **same** AUROC (0.6406), but KGT does it about
-   **×90 cheaper** (4.0 vs 363.4 ms per learner), in one closed-form pass, and with a
-   human-readable reason for every edge change. It even fixes a contradiction case the
-   gradient method cannot reach (a node parked at the inference ceiling). So the efficient
-   strategy for personalising the graph is the lightweight one.
+5. **Lightweight tuning beats full retraining for personalization (RQ5).** KGT and a
+   per-learner gradient retrain reach the same AUROC, 0.6406. But KGT gets there about 90
+   times cheaper (4.0 ms per learner against 363.4), in a single closed-form pass, and it
+   explains every edge it changes. It even handles a contradiction the gradient method
+   cannot touch, where a node sits at the inference ceiling. So the cheap, readable method
+   is also the better one.
 
 6. **The representation tracks real proficiency (external validation).** On 11 real IELTS
-   speaking tests, the system's CEFR reading correlates with the human examiner band at
-   **r = 0.90** once the mapping has enough recall (up from 0.52 with the weak embedding
-   mapper). This confirms RQ2 from the other side — the mapping, not the graph engine, was
-   the bottleneck — and shows the knowledge map lines up with real-world level, within the
-   limits of a small (n = 11) case study.
+   speaking tests, the system's CEFR reading lined up with the human band at r = 0.90, once
+   the mapping had enough recall. With the weak mapper it was only 0.52. That jump came from
+   the mapping, not the engine, which is RQ2 again from the other direction. It is a small
+   case study (n = 11), but it shows the map agrees with how strong the learners really are.
 
 **Value and further research.** The value of this work for AI engineering in education is a
-**built, interpretable, laptop-cheap** way to model and *see* a learner's grammar knowledge,
-with honest evidence of where it is strong (structure ≈ sequence for representation;
-personalisation almost free) and where it is not (frozen embeddings cannot read grammatical
-construction; the graph does not lift first-attempt prediction). The clearest next steps
-are: (a) grow the map from the 113-node seed toward the full English Grammar Profile to
-raise mapping coverage; (b) test on longer, longitudinal data (for example a
-spaced-repetition review log) where forgetting and personalisation should matter more; (c)
-train the embedding and propagation parts jointly instead of with fixed weights; and (d)
-add the separate recommendation layer on top of the gap scores this system already exports.
+built, interpretable, laptop-cheap way to model and see a learner's grammar knowledge. We
+also give honest evidence of where it is strong (structure is about as good as a sequence
+model for representation, and personalization is almost free) and where it is not (frozen
+embeddings cannot read grammatical construction, and the graph does not lift first-attempt
+prediction). The clearest next steps are: (a) grow the map from the 113-node seed toward the
+full English Grammar Profile to raise mapping coverage; (b) test on longer, longitudinal
+data, for example a spaced-repetition review log, where forgetting and personalization
+should matter more; (c) train the embedding and propagation parts jointly instead of with
+fixed weights; and (d) add the separate recommendation layer on top of the gap scores this
+system already exports.
 
 ---
 
