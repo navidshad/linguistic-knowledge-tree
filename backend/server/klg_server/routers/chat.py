@@ -77,18 +77,23 @@ def _graded(text: str, node_ids: tuple[str, ...]) -> dict[str, dict]:
     return _GRADE_CACHE[key]
 
 
-@lru_cache(maxsize=1)
-def _mapper():
-    """The K-BERT (knowledge-injected) mapper for the demo, built once.
+@lru_cache(maxsize=2)
+def _mapper(knowledge_injection: bool = True):
+    """The embedding mapper for the demo, built once per injection mode.
 
-    Loads the embedder lazily on first use; the graph-aware readiness bias uses
-    the learner's carried known-set (``active_nodes``). A free chat turn embeds to
-    a "mixed" point, so similarities run lower than for a single tagged token — the
-    demo threshold (``KLG_CHAT_THRESHOLD``, default 0.22, with top_k=3) is well below
-    the RQ2 default so most turns light up a few plausible candidate concepts.
+    ``knowledge_injection=True`` is the **K-BERT** arm (graph-injected node vectors,
+    plus the readiness bias from the learner's carried known-set); ``False`` is
+    vanilla **BERT** (the RQ2 ablation — same MiniLM vectors, no graph). Both share
+    the lazily-loaded embedder and the one ``node_vectors`` artifact (which stores
+    both matrices), so the cache holds both arms without rebuild thrash when the UI
+    switches modes. A free chat turn embeds to a "mixed" point, so similarities run
+    lower than for a single tagged token — the demo threshold
+    (``KLG_CHAT_THRESHOLD``, default 0.22, top_k=3) sits well below the RQ2 default
+    so most turns light up a few plausible candidate concepts.
     """
     threshold = float(os.environ.get("KLG_CHAT_THRESHOLD", "0.22"))
-    return default_mapper(knowledge_injection=True, threshold=threshold, top_k=3, syntax_map=get_map())
+    return default_mapper(knowledge_injection=knowledge_injection, threshold=threshold,
+                          top_k=3, syntax_map=get_map())
 
 
 # Gemini-tagging arm (RQ2 / IELTS case study): Gemini proposes concepts directly
@@ -148,14 +153,15 @@ def _tag_turns(messages):
     return per_user_events, evidence, latest_scores, latest_grades, latest_idx, latest_text
 
 
-def _map_and_grade(messages, active: set[str]):
+def _map_and_grade(messages, active: set[str], knowledge_injection: bool = True):
     """Map + grade each user turn → per-turn dialog events + the evidence overlay.
 
+    ``knowledge_injection`` picks the K-BERT (True) vs vanilla BERT (False) arm.
     Returns ``(per_user_events, evidence, latest_scores, latest_grades,
     latest_idx, latest_text)``. ``per_user_events[k]`` is the (≤2) events from
     the k-th user turn, in order — so a caller can persist just the new tail.
     """
-    mapper = _mapper()
+    mapper = _mapper(knowledge_injection)
     per_user_events: list[list[Event]] = []
     # node_id -> {"confidence": float, "turns": set[int], "wrong": set[int]}
     evidence: dict[str, dict] = {}
@@ -199,12 +205,17 @@ def chat(body: ChatIn) -> ChatOut:
     # Persist to a profile only if it's a real, editable (non-built-in) one.
     editable = pid is not None and pid not in RESERVED_IDS and load_events(pid) is not None
 
-    if body.tagger == "gemini":
+    # Resolve the mapper mode. `mapper` (explicit 3-way) supersedes the older
+    # binary `tagger`; default is the K-BERT arm.
+    use_gemini_tag = body.mapper == "gemini" or (body.mapper is None and body.tagger == "gemini")
+    if use_gemini_tag:
+        arm = "gemini"
         per_user_events, evidence, latest_scores, latest_grades, latest_idx, latest_text = \
             _tag_turns(body.messages)
     else:
+        arm = "bert" if body.mapper == "bert" else "kbert"
         per_user_events, evidence, latest_scores, latest_grades, latest_idx, latest_text = \
-            _map_and_grade(body.messages, active)
+            _map_and_grade(body.messages, active, knowledge_injection=(arm == "kbert"))
     reply = gemini_reply(body.messages)
 
     g = get_graph()
@@ -240,7 +251,7 @@ def chat(body: ChatIn) -> ChatOut:
 
     if trace.enabled():
         _trace_turn(g, body, events, mastery, statuses,
-                    latest_idx, latest_text, latest_scores, latest_grades, reply)
+                    latest_idx, latest_text, latest_scores, latest_grades, reply, arm)
 
     return ChatOut(
         reply=reply,
@@ -261,7 +272,7 @@ def chat(body: ChatIn) -> ChatOut:
 
 
 def _trace_turn(g, body, events, mastery, statuses,
-                latest_idx, latest_text, latest_scores, latest_grades, reply):
+                latest_idx, latest_text, latest_scores, latest_grades, reply, arm="kbert"):
     """Append this turn's pipeline journey to the per-session trace file.
 
     Recomputes the *direct* (GNN-off) scores so the trace shows each touched node's
@@ -293,7 +304,7 @@ def _trace_turn(g, body, events, mastery, statuses,
             "turn": latest_idx,
             "input": latest_text,
             "mapper": {
-                "arm": "kbert",
+                "arm": arm,
                 "matched": [{"node": k, "cosine": round(v, 3),
                              "correct": latest_grades.get(k)} for k, v in latest_scores.items()],
             },

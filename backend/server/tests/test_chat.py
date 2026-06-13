@@ -25,7 +25,7 @@ def _deterministic(monkeypatch):
         emb, build_node_vectors(emb, load_map()),
         threshold=0.0, top_k=2, knowledge_injection=True, syntax_map=load_map(),
     )
-    monkeypatch.setattr(chat_mod, "_mapper", lambda: mapper)
+    monkeypatch.setattr(chat_mod, "_mapper", lambda *_a, **_k: mapper)
 
 
 def test_chat_empty_conversation():
