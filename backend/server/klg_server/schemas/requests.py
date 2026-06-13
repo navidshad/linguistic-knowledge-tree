@@ -33,7 +33,14 @@ class ChatIn(BaseModel):
     # Evidence→node mapper for the learner turns. "semantic" (default) = the
     # validated K-BERT mapper + Gemini grading (Gemini only vetoes); "gemini" =
     # Gemini tags concepts directly (proposes), lifting the recall ceiling.
+    # Kept for back-compat (the IELTS eval posts `tagger`); `mapper` supersedes it.
     tagger: Literal["semantic", "gemini"] | None = None
+    # Explicit 3-way mapper selector for the live demo (supersedes `tagger` when
+    # set): "kbert" = graph-injected embedding + Gemini grading (the default arm);
+    # "bert" = vanilla embedding, no graph (the RQ2 ablation); "gemini" = Gemini
+    # tags concepts directly. `rule` is intentionally absent — it needs SLAM
+    # morphosyntactic tags and cannot run on free chat text.
+    mapper: Literal["bert", "kbert", "gemini"] | None = None
 
 
 Cefr = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
