@@ -35,7 +35,7 @@ for name, c, lw, ls in series:
 ax.plot([0, 1], [0, 1], color="black", lw=0.8, alpha=0.4)
 ax.set_xlabel("False positive rate"); ax.set_ylabel("True positive rate")
 ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-ax.set_title("Figure 8. Next-step prediction on Duolingo SLAM (RQ1)\n"
+ax.set_title("Next-step prediction on Duolingo SLAM (RQ1)\n"
              "graph engine vs. sequence model vs. baselines", fontsize=11)
 ax.legend(loc="lower right", fontsize=9, framealpha=0.9)
 fig.savefig(os.path.join(OUT, "fig8_roc_rq1.png")); plt.close(fig)
@@ -45,7 +45,7 @@ cost_models = ["engine_full", "engine_kgt", "engine_retrain"]
 labels = ["Engine\n(global)", "Engine + KGT\n(closed-form)", "Engine + retrain\n(gradient, per learner)"]
 ms = [models[n]["cost"]["seconds_per_learner"] * 1000 for n in cost_models]
 au = [models[n]["metrics"]["auroc"] for n in cost_models]
-colours = ["#7f7f7f", "#2ca02c", "#d62728"]
+colours = ["#595959", "#2ca02c", "#d62728"]
 fig, ax = plt.subplots(figsize=(6.4, 5.0))
 bars = ax.bar(labels, ms, color=colours, width=0.6)
 ax.set_yscale("log")
@@ -54,12 +54,12 @@ for b, v, a in zip(bars, ms, au):
     ax.text(b.get_x() + b.get_width()/2, v * 1.15, f"{v:.1f} ms",
             ha="center", va="bottom", fontsize=10, fontweight="bold")
     ax.text(b.get_x() + b.get_width()/2, v * 0.5, f"AUROC\n{a:.4f}",
-            ha="center", va="top", fontsize=8.5, color="white")
+            ha="center", va="top", fontsize=9, color="white", fontweight="bold")
 ratio = ms[2] / ms[1]
 ax.annotate(f"×{ratio:.0f} cheaper,\nsame AUROC", xy=(1, ms[1]), xytext=(1.55, ms[1]*8),
             fontsize=10, ha="center",
             arrowprops=dict(arrowstyle="->", color="#2ca02c"))
-ax.set_title("Figure 9. Personalisation cost — KGT vs. full retraining (RQ5)\n"
+ax.set_title("Personalization cost — KGT vs. full retraining (RQ5)\n"
              "identical predictive fit, two orders of magnitude apart in cost", fontsize=11)
 ax.set_ylim(1, max(ms) * 4)
 fig.savefig(os.path.join(OUT, "fig9_kgt_cost_rq5.png")); plt.close(fig)
@@ -87,7 +87,7 @@ for name, tests, ykey, r, c, mk in arms:
         ax.plot(xs, b0 + b1*xs, color=c, lw=1.4, alpha=0.6)
 ax.set_xlabel("Human examiner IELTS band")
 ax.set_ylabel("System CEFR index (centre of mass)")
-ax.set_title("Figure 10. External validation on 11 real IELTS speaking tests\n"
+ax.set_title("External validation on 11 real IELTS speaking tests\n"
              "system reading vs. human band, by evidence-mapping arm", fontsize=11)
 ax.legend(loc="upper left", fontsize=9, framealpha=0.9)
 fig.savefig(os.path.join(OUT, "fig10_ielts_scatter.png")); plt.close(fig)

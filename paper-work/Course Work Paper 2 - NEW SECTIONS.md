@@ -357,6 +357,30 @@ The four node statuses are a pure function of the graph and the activated set:
   is ready to learn.
 - further: everything else.
 
+The viewer is not tied to one picture. The same map and the same learner overlay can be
+drawn in three layouts, and each answers a different question. The **matrix** layout puts
+the CEFR levels on the columns (A1 to C2) and the grammar categories on the rows, so you
+read mastery as a left-to-right progression through the curriculum. The **concentric**
+layout puts A1 at the center and C2 on the outer ring, so distance from the middle shows
+how far past the basics a learner has reached. The **force-directed** layout drops the
+grid and lets the prerequisite edges pull related nodes together, which makes the graph
+structure, and the "nodes in between", easier to see. One dropdown switches the layout;
+the underlying data never changes.
+
+**Figure 8** (`docs/work2-figures/fig_viewer_matrix.png`). The matrix layout: grammar
+categories on the rows, CEFR levels A1 to C2 on the columns. Mastery reads left to right as
+a progression through the curriculum. Demo learner (known 48, interior gaps 3, frontier 31,
+further 31); node color is the status from the legend on the left: green known, red interior
+gap, amber frontier, grey further.
+
+**Figure 9** (`docs/work2-figures/fig_viewer_concentric.png`). The concentric layout, same
+learner and same color code. A1 sits at the center and C2 on the outer ring, so distance
+from the middle shows how far past the basics the learner has reached.
+
+**Figure 10** (`docs/work2-figures/fig_viewer_force.png`). The force-directed layout, same
+learner and same color code. The grid is dropped and the prerequisite edges pull related
+nodes together, which exposes the graph structure and the "nodes in between".
+
 ## 3.3 Data and Its Sources
 
 We use two kinds of data: a large open dataset for the statistical experiments, and a
@@ -514,7 +538,7 @@ against DKT and the three statistical baselines on the 500-learner sample.
 | Per-skill mean (difficulty) | 0.605 | 0.676 | 0.399 |
 | Global mean (chance) | 0.500 | 0.500 | 0.407 |
 
-**Figure 8** (`docs/work2-figures/fig8_roc_rq1.png`). ROC curves for the engine, DKT, and
+**Figure 11** (`docs/work2-figures/fig8_roc_rq1.png`). ROC curves for the engine, DKT, and
 the baselines on Duolingo SLAM. The engine (blue) tracks DKT (red) closely and sits well
 above item difficulty (orange) and chance (the diagonal).
 
@@ -637,7 +661,7 @@ the comparison is fair, and we measure both accuracy and cost.
 | fitting | — | **one closed-form pass** | 30 Adam epochs, 222 params/learner |
 | interpretable? | — | **every change has a reason** | "gradient-fitted" |
 
-**Figure 9** (`docs/work2-figures/fig9_kgt_cost_rq5.png`). KGT vs. full retraining: equal
+**Figure 12** (`docs/work2-figures/fig9_kgt_cost_rq5.png`). KGT vs. full retraining: equal
 AUROC (0.6406), but cost on a log scale shows the ×90 gap (4.0 vs. 363.4 ms per learner).
 
 The answer to RQ5 is KGT, and the whole difference is cost. On accuracy the two methods
@@ -681,7 +705,7 @@ text-to-node mapper.
 | Semantic + Gemini grading | 0.68 | B2 |
 | **Gemini tagging (proposes from the full catalog)** | **0.90** | C1 |
 
-**Figure 10** (`docs/work2-figures/fig10_ielts_scatter.png`). Examiner band vs. system CEFR
+**Figure 13** (`docs/work2-figures/fig10_ielts_scatter.png`). Examiner band vs. system CEFR
 index for the 11 IELTS tests, three mapping arms. The Gemini-tagging arm (green) fits the
 human bands best (r = 0.90); the weak embedding mapper (orange) is almost flat (r = 0.52).
 
@@ -791,11 +815,17 @@ also give honest evidence of where it is strong (structure is about as good as a
 model for representation, and personalization is almost free) and where it is not (frozen
 embeddings cannot read grammatical construction, and the graph does not lift first-attempt
 prediction). The clearest next steps are: (a) grow the map from the 113-node seed toward the
-full English Grammar Profile to raise mapping coverage; (b) test on longer, longitudinal
-data, for example a spaced-repetition review log, where forgetting and personalization
-should matter more; (c) train the embedding and propagation parts jointly instead of with
-fixed weights; and (d) add the separate recommendation layer on top of the gap scores this
-system already exports.
+full English Grammar Profile to raise mapping coverage; (b) deploy the system into a live
+learning product, Subturtle, and instrument an append-only Leitner review log, so that
+ordinary learner use generates the long, multi-month histories the 30-day SLAM window lacks,
+which is the regime in which forgetting (RQ4) and personalization (RQ5) should finally
+matter; (c) train the semantic embedding (K-BERT) end to end, since the propagation weights
+were already trained and the RQ3 null held, which leaves the embedding as the open question;
+and (d) add the separate recommendation layer on top of the gap scores this system already
+exports, which the longitudinal data from (b) would feed. Because review history cannot be
+backfilled, the Subturtle step depends on a logging window and on consent for handling real
+learner data, not on new modeling. The engine already weights exactly the evidence Subturtle
+emits: graded recall, dialog, and exposure.
 
 ---
 
