@@ -12,7 +12,12 @@
  * Run:
  *   /opt/homebrew/opt/node@22/bin/node docs/work2-figures/make_viewer_figures.js
  *
- * Writes: docs/work2-figures/fig_viewer_{matrix,concentric,force}.png
+ * Writes: docs/work2-figures/fig_viewer_{matrix,concentric,force}.png       (full app UI — for the paper)
+ *         docs/work2-figures/fig_viewer_{matrix,concentric,force}_nodes.png (graph canvas only — for the slides)
+ *
+ * The *_nodes.png variants clip the screenshot to the Cytoscape canvas bounding
+ * box, dropping the sidebar + header so the nodes read large for a presentation
+ * audience (the slide carries its own status legend).
  */
 const path = require("path");
 const puppeteer = require("/Users/navid-shad/.npm/_npx/23232c69e5d221f3/node_modules/puppeteer");
@@ -85,6 +90,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const out = path.join(OUT, file);
     await page.screenshot({ path: out });
     console.log("✓ wrote", out);
+
+    // Node-only variant: clip to the Cytoscape canvas (drops sidebar + header).
+    const clip = await page.evaluate(() => {
+      const c = document.querySelector("canvas");
+      const r = c.getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
+    });
+    const nodesOut = path.join(OUT, file.replace(/\.png$/, "_nodes.png"));
+    await page.screenshot({ path: nodesOut, clip });
+    console.log("✓ wrote", nodesOut, `(${clip.width}x${clip.height} css px)`);
   }
 
   await browser.close();
