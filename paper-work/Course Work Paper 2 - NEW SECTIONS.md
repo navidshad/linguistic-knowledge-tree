@@ -819,10 +819,8 @@ full English Grammar Profile to raise mapping coverage; (b) deploy the system in
 learning product, Subturtle, and instrument an append-only Leitner review log, so that
 ordinary learner use generates the long, multi-month histories the 30-day SLAM window lacks,
 which is the regime in which forgetting (RQ4) and personalization (RQ5) should finally
-matter; (c) train the semantic embedding (K-BERT) end to end, since the propagation weights
-were already trained and the RQ3 null held, which leaves the embedding as the open question;
-and (d) add the separate recommendation layer on top of the gap scores this system already
-exports, which the longitudinal data from (b) would feed. Because review history cannot be
+matter; and (c) add the separate recommendation layer on top of the gap scores this system
+already exports, which the longitudinal data from (b) would feed. Because review history cannot be
 backfilled, the Subturtle step depends on a logging window and on consent for handling real
 learner data, not on new modeling. The engine already weights exactly the evidence Subturtle
 emits: graded recall, dialog, and exposure.
