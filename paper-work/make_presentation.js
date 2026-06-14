@@ -14,6 +14,10 @@ const FIG = {
   matrix:     REPO + "/docs/work2-figures/fig_viewer_matrix.png",
   concentric: REPO + "/docs/work2-figures/fig_viewer_concentric.png",
   force:      REPO + "/docs/work2-figures/fig_viewer_force.png",
+  // node-only (canvas-clipped, auto-trimmed) variants — for the slides
+  matrixNodes:     REPO + "/docs/work2-figures/fig_viewer_matrix_nodes.png",
+  concentricNodes: REPO + "/docs/work2-figures/fig_viewer_concentric_nodes.png",
+  forceNodes:      REPO + "/docs/work2-figures/fig_viewer_force_nodes.png",
 };
 
 // ---- Palette (knowledge-graph node colors) ----
@@ -254,36 +258,38 @@ function chip(s, x, y, color, label, sub, w) {
   kicker(s, "Visualization", GREEN);
   title(s, "The same map, lit up per learner");
 
-  // hero: matrix
-  const mh = 4.45, mw = mh * (3200 / 2200);
-  card(s, ML - 0.04, 1.96, mw + 0.08, mh + 0.08, PAPER, { line: { color: HAIR, width: 1 }, shadow: true });
-  s.addImage({ path: FIG.matrix, x: ML, y: 2.0, w: mw, h: mh });
-  s.addText("Matrix layout — grammar categories × CEFR levels (A1→C2). Demo learner: 48 known / 3 interior gaps / 31 frontier / 31 further.", {
-    x: ML, y: 2.0 + mh + 0.12, w: mw, h: 0.5, fontFace: BODY, fontSize: 11, italic: true, color: MUTED, margin: 0, align: "center",
+  // one-line status legend (the slide carries its own legend; figures are node-only)
+  const leg = [[GREEN, "Known"], [RED, "Interior gap"], [AMBER, "Frontier"], [GREY, "Further"]];
+  leg.forEach(([c, label], i) => {
+    const x = 1.7 + i * 2.55;
+    s.addShape(pres.shapes.OVAL, { x, y: 2.02, w: 0.17, h: 0.17, fill: { color: c }, line: { type: "none" } });
+    s.addText(label, { x: x + 0.27, y: 1.92, w: 2.2, h: 0.34, fontFace: BODY, fontSize: 13, bold: true, color: INK, margin: 0, valign: "middle" });
   });
 
-  // right column
-  const rx = ML + mw + 0.45, rw = W - rx - 0.6;
-  s.addText("STATUS = COLOR", { x: rx, y: 2.0, w: rw, h: 0.3, fontFace: BODY, fontSize: 11, bold: true, color: MUTED, charSpacing: 2, margin: 0 });
-  chip(s, rx, 2.4, GREEN, "Known", "has enough evidence", rw);
-  chip(s, rx, 2.85, RED, "Interior gap", "skipped, between known", rw);
-  chip(s, rx, 3.3, AMBER, "Frontier", "ready to learn next", rw);
-  chip(s, rx, 3.75, GREY, "Further", "out of reach for now", rw);
+  // three node-only graphs in a row, equal height (no app chrome)
+  const H = 3.95, y0 = 2.55, gap = 0.55;
+  const imgs = [
+    [FIG.matrixNodes, 1022 / 1952, "Matrix — CEFR × category"],
+    [FIG.concentricNodes, 1908 / 1954, "Concentric — A1 → C2"],
+    [FIG.forceNodes, 1470 / 1952, "Force-directed"],
+  ];
+  const ws = imgs.map(([, ar]) => H * ar);
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (imgs.length - 1);
+  let ix = (W - total) / 2;
+  imgs.forEach(([path, , label], k) => {
+    const w = ws[k];
+    s.addImage({ path, x: ix, y: y0, w, h: H });
+    s.addText(label, { x: ix - 0.5, y: y0 + H + 0.1, w: w + 1.0, h: 0.3, fontFace: BODY, fontSize: 11, bold: true, color: MUTED, align: "center", margin: 0 });
+    ix += w + gap;
+  });
 
-  card(s, rx, 4.35, rw, 0.95, SOFT, { line: { color: HAIR, width: 1 } });
   s.addText([
-    { text: "Opacity = mastery", options: { bold: true, color: INK, fontSize: 12.5, breakLine: true } },
-    { text: "Inferred gaps glow below the known line; a timeline scrubber replays growth → forgetting; a chat tab lights up as you type.", options: { color: MUTED, fontSize: 11 } },
-  ], { x: rx + 0.2, y: 4.35, w: rw - 0.4, h: 0.95, fontFace: BODY, margin: 0, valign: "middle", lineSpacingMultiple: 1.1 });
+    { text: "Color = status · opacity = mastery · ", options: { color: MUTED, fontSize: 12 } },
+    { text: "same data, three layouts", options: { color: INK, fontSize: 12, bold: true } },
+    { text: ".   Demo learner: 48 known / 3 interior gaps / 31 frontier / 31 further.", options: { color: MUTED, fontSize: 12 } },
+  ], { x: ML, y: 7.0, w: 12, h: 0.36, fontFace: BODY, margin: 0, align: "center", valign: "middle" });
 
-  // two small layout thumbnails
-  const tw = (rw - 0.25) / 2, th = tw / (3200 / 2200);
-  s.addImage({ path: FIG.concentric, x: rx, y: 5.55, w: tw, h: th });
-  s.addImage({ path: FIG.force, x: rx + tw + 0.25, y: 5.55, w: tw, h: th });
-  s.addText("Concentric", { x: rx, y: 5.55 + th + 0.02, w: tw, h: 0.3, fontFace: BODY, fontSize: 10, color: MUTED, align: "center", margin: 0 });
-  s.addText("Force-directed", { x: rx + tw + 0.25, y: 5.55 + th + 0.02, w: tw, h: 0.3, fontFace: BODY, fontSize: 10, color: MUTED, align: "center", margin: 0 });
-
-  s.addNotes("[~30s] This is the heart of it — the thesis is modeling AND visualization. Each node is colored by status: green known, red interior gap (skipped, sitting between two known nodes), amber frontier (ready next), grey further. Opacity shows confidence, so inferred gaps glow below the known line. The same data, the same learner, renders three ways — matrix, concentric with A1 at the center, and force-directed — plus a timeline scrubber and a live chat tab where the map lights up as you talk.");
+  s.addNotes("[~30s] This is the heart of it — the thesis is modeling AND visualization. These are the actual graph nodes, no app chrome. Each node is colored by status: green known, red interior gap (skipped, sitting between two known nodes), amber frontier (ready next), grey further. Opacity shows confidence, so inferred gaps glow below the known line. The same data, the same learner, renders three ways — matrix (CEFR left to right), concentric (A1 at the center), and force-directed — plus a timeline scrubber and a live chat tab where the map lights up as you talk.");
 })();
 
 // ============================================================ SLIDE 6 — DATA
