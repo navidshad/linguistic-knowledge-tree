@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --ink:#0A0E1A;
+    --ink2:#111733;
+    --panel:#161D3A;
+    --line:rgba(148,163,184,.16);
+    --text:#EEF2FB;
+    --muted:#9AA6C4;
+    --dim:#6C779A;
+    --green:#34D399;
+    --amber:#FBBF24;
+    --rose:#FB7185;
+    --blue:#60A5FA;
+    --violet:#A78BFA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  html,body{background:var(--ink);}
+  @page{ size:1080px 1080px; margin:0; }
+
+  .slide{
+    position:relative;
+    width:1080px;height:1080px;
+    overflow:hidden;
+    page-break-after:always;
+    background:
+      radial-gradient(1200px 700px at 78% -10%, rgba(96,165,250,.16), transparent 60%),
+      radial-gradient(1000px 800px at -8% 108%, rgba(52,211,153,.13), transparent 55%),
+      linear-gradient(160deg,#0A0E1A 0%, #0D1428 52%, #0A0F20 100%);
+    color:var(--text);
+    font-family:-apple-system,"Helvetica Neue","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .slide:last-child{page-break-after:auto;}
+  .pad{position:absolute;inset:0;padding:80px 92px;display:flex;flex-direction:column;}
+
+  /* faint node-graph texture */
+  .mesh{position:absolute;inset:0;opacity:.5;}
+
+  .kicker{
+    display:inline-flex;align-items:center;gap:14px;
+    font-size:22px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+  .kicker .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green);}
+
+  .pageno{
+    position:absolute;top:80px;right:92px;
+    font:600 22px/1 ui-monospace,"SF Mono",Menlo,monospace;
+    color:var(--dim);letter-spacing:.04em;
+  }
+
+  h1{font-size:96px;line-height:1.02;letter-spacing:-.025em;font-weight:800;}
+  h1 .accent{ color:var(--green); }
+  h2{font-size:64px;line-height:1.05;letter-spacing:-.02em;font-weight:800;}
+  .lede{font-size:34px;line-height:1.42;color:var(--muted);font-weight:400;max-width:850px;}
+  .lede b{color:var(--text);font-weight:600;}
+
+  .footer{
+    margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+    border-top:1px solid var(--line);padding-top:30px;
+  }
+  .who{font-size:27px;font-weight:600;color:var(--text);}
+  .who span{display:block;font-size:21px;font-weight:400;color:var(--dim);margin-top:6px;}
+  .when{
+    text-align:right;font:700 27px/1.2 -apple-system,sans-serif;color:var(--green);
+  }
+  .when span{display:block;font-size:20px;color:var(--dim);font-weight:500;margin-top:6px;letter-spacing:.02em;}
+
+  .swipe{
+    display:inline-flex;align-items:center;gap:12px;align-self:flex-start;
+    margin-top:40px;padding:15px 26px;border:1px solid var(--line);border-radius:100px;
+    font-size:23px;color:var(--muted);font-weight:600;background:rgba(255,255,255,.02);
+  }
+  .swipe .arrow{color:var(--green);font-size:26px;}
+
+  /* ---------- slide 2 graph ---------- */
+  .graphwrap{
+    margin-top:42px;border:1px solid var(--line);border-radius:28px;
+    background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));
+    padding:32px 40px 24px;position:relative;
+  }
+  .legend{display:flex;gap:34px;margin-top:26px;flex-wrap:nowrap;}
+  .leg{display:flex;align-items:center;gap:13px;font-size:24px;color:var(--muted);white-space:nowrap;}
+  .leg b{color:var(--text);font-weight:600;}
+  .chip{width:26px;height:26px;border-radius:50%;flex:none;}
+  .chip.k{background:var(--green);box-shadow:0 0 16px rgba(52,211,153,.55);}
+  .chip.g{background:transparent;border:3px dashed var(--rose);}
+  .chip.f{background:var(--amber);box-shadow:0 0 16px rgba(251,191,36,.45);}
+  .chip.x{background:#2A3358;border:2px solid #3A446E;}
+
+  /* ---------- slide 3 stats ---------- */
+  .grid{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .card{
+    border:1px solid var(--line);border-radius:22px;padding:26px 30px;
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  }
+  .card .big{font:800 50px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.02em;white-space:nowrap;}
+  .card .lab{font-size:22px;line-height:1.32;color:var(--muted);margin-top:11px;}
+  .card .lab b{color:var(--text);font-weight:600;}
+  .c-green .big{color:var(--green);}
+  .c-blue .big{color:var(--blue);}
+  .c-amber .big{color:var(--amber);}
+  .c-violet .big{color:var(--violet);}
+
+  .tagstrip{
+    margin-top:auto;border-top:1px solid var(--line);padding-top:22px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+  }
+  .tagstrip .q{font-size:26px;font-weight:600;font-style:italic;color:var(--text);}
+  .tagstrip .q b{color:var(--green);font-style:normal;}
+  .tagstrip .by{font-size:20px;color:var(--dim);text-align:right;font-weight:500;flex:none;white-space:nowrap;}
+
+  .stack{
+    margin-top:20px;display:flex;gap:13px;flex-wrap:wrap;
+  }
+  .pill{
+    font:600 22px/1 -apple-system,sans-serif;color:var(--muted);
+    border:1px solid var(--line);border-radius:100px;padding:13px 20px;
+    background:rgba(255,255,255,.02);
+  }
+  .pill b{color:var(--text);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — COVER ============ -->
+<section class="slide">
+  <svg class="mesh" viewBox="0 0 1080 1080" fill="none">
+    <g stroke="rgba(148,163,184,.18)" stroke-width="1.5">
+      <line x1="120" y1="880" x2="320" y2="780"/>
+      <line x1="320" y1="780" x2="520" y2="840"/>
+      <line x1="520" y1="840" x2="760" y2="740"/>
+      <line x1="760" y1="740" x2="980" y2="800"/>
+      <line x1="320" y1="780" x2="500" y2="640"/>
+      <line x1="760" y1="740" x2="900" y2="600"/>
+    </g>
+    <g>
+      <circle cx="120" cy="880" r="9" fill="#34D399"/>
+      <circle cx="320" cy="780" r="9" fill="#34D399"/>
+      <circle cx="520" cy="840" r="9" fill="#FBBF24"/>
+      <circle cx="500" cy="640" r="8" fill="#3A446E"/>
+      <circle cx="760" cy="740" r="9" fill="#34D399"/>
+      <circle cx="900" cy="600" r="8" fill="#3A446E"/>
+      <circle cx="980" cy="800" r="8" fill="#3A446E"/>
+    </g>
+  </svg>
+
+  <div class="pad">
+    <div class="kicker"><span class="dot"></span>MSc Artificial Intelligence · VILNIUS TECH</div>
+
+    <div style="margin-top:88px;">
+      <h1>Tomorrow I defend<br><span class="accent">Part 2</span> of my<br>Master's thesis.</h1>
+    </div>
+
+    <p class="lede" style="margin-top:48px;">
+      <b>The Linguistic Knowledge Tree</b> — a system that maps all of English grammar,
+      then lights up what each learner has actually mastered.
+    </p>
+
+    <div class="swipe"><span class="arrow">→</span> Swipe to see what I built</div>
+
+    <div class="footer">
+      <div class="who">Navid Shad<span>Research Work 2 · Built &amp; tested on real data</span></div>
+      <div class="when">Defense · 16 June 2026<span>Vilnius, Lithuania</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 — THE IDEA ============ -->
+<section class="slide">
+  <div class="pageno">02 / 03</div>
+  <div class="pad">
+    <div class="kicker"><span class="dot"></span>The idea</div>
+    <h2 style="margin-top:40px;">Grammar isn't a score.<br>It's a map.</h2>
+    <p class="lede" style="margin-top:28px;">
+      Most apps give you a score. But a number can't show the <b>gaps</b> — what you skipped,
+      or what you're ready for next. So I mapped <b>113 grammar points</b> (beginner → advanced)
+      that <b>light up</b> for each learner.
+    </p>
+
+    <div class="graphwrap">
+      <svg viewBox="0 0 880 270" width="100%" fill="none">
+        <!-- edges -->
+        <g stroke="rgba(148,163,184,.30)" stroke-width="2.5">
+          <line x1="70" y1="150" x2="210" y2="90"/>
+          <line x1="70" y1="150" x2="210" y2="210"/>
+          <line x1="210" y1="90" x2="360" y2="120"/>
+          <line x1="210" y1="210" x2="360" y2="120"/>
+          <line x1="210" y1="210" x2="360" y2="230"/>
+          <line x1="360" y1="120" x2="520" y2="80"/>
+          <line x1="360" y1="120" x2="520" y2="180"/>
+          <line x1="360" y1="230" x2="520" y2="180"/>
+          <line x1="520" y1="80" x2="680" y2="120"/>
+          <line x1="520" y1="180" x2="680" y2="120"/>
+          <line x1="520" y1="180" x2="680" y2="230"/>
+          <line x1="680" y1="120" x2="820" y2="150"/>
+          <line x1="680" y1="230" x2="820" y2="150"/>
+        </g>
+        <!-- nodes: green=known, dashed-rose=interior gap, amber=frontier, slate=further -->
+        <g>
+          <circle cx="70"  cy="150" r="17" fill="#34D399"/>
+          <circle cx="210" cy="90"  r="17" fill="#34D399"/>
+          <circle cx="210" cy="210" r="17" fill="#34D399"/>
+          <circle cx="360" cy="120" r="18" fill="none" stroke="#FB7185" stroke-width="4" stroke-dasharray="6 6"/>
+          <circle cx="360" cy="230" r="17" fill="#34D399"/>
+          <circle cx="520" cy="80"  r="17" fill="#34D399"/>
+          <circle cx="520" cy="180" r="18" fill="#FBBF24"/>
+          <circle cx="680" cy="120" r="16" fill="#2A3358" stroke="#3A446E" stroke-width="2"/>
+          <circle cx="680" cy="230" r="16" fill="#2A3358" stroke="#3A446E" stroke-width="2"/>
+          <circle cx="820" cy="150" r="16" fill="#2A3358" stroke="#3A446E" stroke-width="2"/>
+        </g>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font:700 24px/1 ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:.18em;margin-top:6px;padding:0 6px;">
+        <span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span>
+      </div>
+
+      <div class="legend">
+        <div class="leg"><span class="chip k"></span><b>Known</b></div>
+        <div class="leg"><span class="chip g"></span><b>Gap</b>&nbsp;(skipped)</div>
+        <div class="leg"><span class="chip f"></span><b>Ready next</b></div>
+        <div class="leg"><span class="chip x"></span>Further off</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 — RESULTS ============ -->
+<section class="slide">
+  <div class="pageno">03 / 03</div>
+  <div class="pad">
+    <div class="kicker"><span class="dot"></span>Work 2 · Built, tested, cheap to run</div>
+    <h2 style="margin-top:26px;font-size:56px;">From an idea on paper<br>to a system that works.</h2>
+
+    <div class="grid">
+      <div class="card c-green">
+        <div class="big">0.64 ≈ 0.66</div>
+        <div class="lab">My map guesses a learner's <b>next answer</b> about as well as a heavy <b>deep-learning model</b> — and you can see <b>why</b>.</div>
+      </div>
+      <div class="card c-blue">
+        <div class="big">×90</div>
+        <div class="lab">cheaper. Tailoring the map to <b>each learner</b> is ~90× lighter than retraining — <b>same accuracy</b>, every change explained.</div>
+      </div>
+      <div class="card c-violet">
+        <div class="big">r = 0.90</div>
+        <div class="lab">how closely it agrees with <b>human English examiners</b> on real IELTS tests (1.0 = perfect).</div>
+      </div>
+      <div class="card c-amber">
+        <div class="big">113</div>
+        <div class="lab">grammar points mapped, from <b>beginner (A1)</b> to <b>advanced (C2)</b>, wired in learning order.</div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <span class="pill"><b>Graph neural network</b></span>
+      <span class="pill"><b>BERT</b> language model</span>
+      <span class="pill"><b>Per-learner</b> tuning</span>
+      <span class="pill"><b>Knowledge tracing</b></span>
+      <span class="pill"><b>Gemini</b> AI chat tutor</span>
+    </div>
+
+    <div class="tagstrip">
+      <div class="q">Your answers predict what's next — <b>the map shows the whole picture.</b></div>
+      <div class="by">Navid Shad · MSc AI<br>VILNIUS TECH · 2026</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
