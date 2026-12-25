@@ -411,8 +411,9 @@ videos. Each one has a full transcript of the candidate speaking and a band scor
 3.5 to 9.0 given by a human examiner. So each test is real productive English plus a
 human-scored level. It is an outside "ground truth" that the system never saw during
 design. The raw transcripts are small and self-collected, so they are committed
-(`data/ielts/raw/`). We did not anonymize the candidates' names because the videos are
-already public.
+(`data/ielts/raw/`). We replaced the names of the candidates and
+examiners with neutral labels and removed the direct video links, so the data names only the
+source channel where it is known.
 
 SLAM is a peer-reviewed, widely used shared-task dataset, so it is reliable and
 comparable to other papers. The IELTS videos are weaker as a source (YouTube, small

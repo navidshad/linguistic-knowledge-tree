@@ -1,7 +1,8 @@
 """IELTS mock-test case study — real-learner external validation.
 
 Each raw transcript (``data/ielts/raw/test_NN.md``) is a real, publicly-sourced
-IELTS speaking test: an overall band ``Score``, the source video ``url``, the
+IELTS speaking test: an overall band ``Score``, the anonymized video ``source``
+(channel only; no names or direct links), the
 ``Candidate``/``Examiner`` dialogue, and the examiner's spoken ``Feedback``. The
 band (scored by a human examiner) is the external ground-truth label; the
 candidate's own utterances are the model input.
@@ -56,7 +57,7 @@ def band_to_cefr(band: float) -> str:
 class Test:
     id: str
     band: float
-    url: str
+    source: str
     candidate: list[str]
     feedback: str = ""
 
@@ -66,7 +67,7 @@ class TestResult:
     id: str
     band: float
     band_cefr: str
-    url: str
+    source: str
     n_utterances: int
     proposals: dict[str, int] = field(default_factory=dict)   # node_id -> times matched
     cefr_profile: dict[str, int] = field(default_factory=dict)  # cefr -> proposal count
@@ -81,18 +82,18 @@ _BAND_RE = re.compile(r"(\d+(?:\.\d+)?)")
 
 def parse_test(path: Path) -> Test:
     """Parse one transcript. Tolerant of header casing (``score:``/``Score:``),
-    key (``link:``/``url:``), and band forms (``9``, ``7.0``, ``Band 9``)."""
+    and band forms (``9``, ``7.0``, ``Band 9``)."""
     text = path.read_text(encoding="utf-8")
     band = 0.0
-    url = ""
+    source = ""
     for line in text.splitlines():
         low = line.lower()
         if low.startswith("score") or low.startswith("detail"):
             m = _BAND_RE.search(line)
             if m:
                 band = float(m.group(1))
-        elif low.startswith("url") or low.startswith("link"):
-            url = line.split(":", 1)[1].strip()
+        elif low.startswith("source:"):
+            source = line.split(":", 1)[1].strip()
     # Candidate turns only (the model input); examiner prompts/feedback excluded.
     candidate = [c.strip() for c in re.findall(r"^Candidate:\s*(.+)$", text, flags=re.M)]
     # Strip parenthetical transcriber notes, keep substantive turns (>= 4 words).
@@ -100,7 +101,7 @@ def parse_test(path: Path) -> Test:
     candidate = [c for c in candidate if len(c.split()) >= 4]
     fb = re.search(r"^(?:Examiner Feedback|Feedback):\s*(.+)$", text, flags=re.M | re.S)
     feedback = fb.group(1).strip() if fb else ""
-    return Test(id=path.stem, band=band, url=url, candidate=candidate, feedback=feedback)
+    return Test(id=path.stem, band=band, source=source, candidate=candidate, feedback=feedback)
 
 
 def analyze(test: Test, mapper, syntax_map: SyntaxMap, *, config: EngineConfig) -> TestResult:
@@ -143,7 +144,7 @@ def analyze(test: Test, mapper, syntax_map: SyntaxMap, *, config: EngineConfig) 
         known_cefr[cefr_of[n]] = known_cefr.get(cefr_of[n], 0) + 1
 
     return TestResult(
-        id=test.id, band=test.band, band_cefr=band_to_cefr(test.band), url=test.url,
+        id=test.id, band=test.band, band_cefr=band_to_cefr(test.band), source=test.source,
         n_utterances=len(test.candidate), proposals=dict(sorted(proposals.items())),
         cefr_profile=cefr_profile, system_cefr_index=round(sys_idx, 3),
         ceiling_cefr=ceiling, known=known, known_cefr=known_cefr,
