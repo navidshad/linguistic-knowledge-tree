@@ -64,7 +64,7 @@ def run_graded(arm: str = "graded", tagger: str | None = None,
         for n in known:
             known_cefr[cefr_of[n]] = known_cefr.get(cefr_of[n], 0) + 1
         rows.append({
-            "id": t.id, "band": t.band, "band_cefr": band_to_cefr(t.band), "url": t.url,
+            "id": t.id, "band": t.band, "band_cefr": band_to_cefr(t.band), "source": t.source,
             "n_utterances": len(t.candidate),
             "cefr_com": round(com, 3), "ceiling_cefr": ceiling, "adv_mass": round(adv, 3),
             "n_known": len(known), "known_cefr": known_cefr,

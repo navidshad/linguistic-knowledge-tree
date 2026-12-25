@@ -48,13 +48,16 @@ pinned snapshot (committed under `docs/`)**.
   public videos). One file per test; tolerant format:
   ```
   Score: 6.5
-  url: https://youtu.be/…
+  source: YouTube, Ross IELTS Academy
   Candidate: …
   Examiner: …
   Examiner Feedback: …
   ```
-  (Headers may vary — `score:`/`Score:`, `link:`/`url:`, `Band 9` — the parser
+  (Headers may vary — `score:`/`Score:`, `Band 9` — the parser
   normalises them.)
+- **Privacy:** anonymized. People are placeholders (`[Candidate_01]`, `[Examiner]`),
+  and direct video links are removed because they identify the candidate. New
+  transcripts must follow the same rule before they are committed.
 - **Parser:** `parse_test()` in [ielts.py](../backend/ai/klg_ai/eval/ielts.py).
 - **Process / run** (three arms; see [ielts-case-study](../docs/ielts-case-study/)):
   ```bash
